@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { GalleryPhoto } from '@/lib/galleries';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
@@ -19,14 +19,20 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
     const [imageSizes, setImageSizes] = useState<Record<string, { width: number; height: number }>>({});
     const gridRef = useRef<HTMLUListElement>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const swipeStart = useRef<{ x: number; y: number } | null>(null);
+    const suppressClickUntil = useRef(0);
     const isOpen = activeIndex !== null;
     const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
+    const activeSize = activePhoto && (activePhoto.width && activePhoto.height
+        ? { width: activePhoto.width, height: activePhoto.height }
+        : imageSizes[activePhoto.key]);
     const imageUrl = (key: string) => `${publicUrl.replace(/\/$/, '')}/${key}`;
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const grid = gridRef.current;
         if (!grid) return;
 
+        setContainerWidth(grid.getBoundingClientRect().width);
         const observer = new ResizeObserver(([entry]) => {
             setContainerWidth(entry.contentRect.width);
         });
@@ -132,6 +138,40 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                 ref={dialogRef}
                 className={styles.lightbox}
                 aria-label={`${title} — photo viewer`}
+                onTouchStart={(event) => {
+                    swipeStart.current = null;
+                    if (event.touches.length !== 1 ||
+                        (event.target instanceof Element && event.target.closest('button'))) return;
+                    const touch = event.touches[0];
+                    swipeStart.current = { x: touch.clientX, y: touch.clientY };
+                }}
+                onTouchMove={(event) => {
+                    if (event.touches.length !== 1) {
+                        swipeStart.current = null;
+                        suppressClickUntil.current = Date.now() + 500;
+                    }
+                }}
+                onTouchEnd={(event) => {
+                    const start = swipeStart.current;
+                    swipeStart.current = null;
+                    if (!start || event.touches.length > 0) return;
+                    const touch = event.changedTouches[0];
+                    if (!touch) return;
+                    const dx = touch.clientX - start.x;
+                    const dy = touch.clientY - start.y;
+                    // A drag must not become a backdrop click that closes the viewer.
+                    if (Math.hypot(dx, dy) > 10) suppressClickUntil.current = Date.now() + 500;
+                    if (photos.length > 1 && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                        move(dx < 0 ? 1 : -1);
+                    }
+                }}
+                onTouchCancel={() => { swipeStart.current = null; }}
+                onClickCapture={(event) => {
+                    if (Date.now() < suppressClickUntil.current) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                }}
                 onCancel={(event) => {
                     event.preventDefault();
                     close();
@@ -157,7 +197,29 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                                 <ChevronLeft size={32} aria-hidden="true" />
                             </button>
                         )}
-                        <LoadingImage wrapperClassName={styles.lightboxFrame} className={styles.lightboxImage} src={imageUrl(activePhoto.display_key || activePhoto.key)} alt={`${title} — photo ${activeIndex! + 1}`} />
+                        <div
+                            className={styles.lightboxPhoto}
+                            style={{
+                                '--photo-width': `${activeSize?.width ?? 800}px`,
+                                '--photo-ratio': (activeSize?.width ?? 800) / (activeSize?.height ?? 600),
+                            } as CSSProperties}
+                        >
+                            <LoadingImage
+                                wrapperClassName={styles.lightboxFrame}
+                                className={styles.lightboxImage}
+                                src={imageUrl(activePhoto.display_key || activePhoto.key)}
+                                alt={`${title} — photo ${activeIndex! + 1}`}
+                                width={activeSize?.width}
+                                height={activeSize?.height}
+                                onLoad={(event) => {
+                                    if (activePhoto.width && activePhoto.height) return;
+                                    const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
+                                    if (width && height) {
+                                        setImageSizes((sizes) => ({ ...sizes, [activePhoto.key]: { width, height } }));
+                                    }
+                                }}
+                            />
+                        </div>
                         {photos.length > 1 && (
                             <button type="button" className={styles.lightboxNext} onClick={() => move(1)} aria-label="Next photo">
                                 <ChevronRight size={32} aria-hidden="true" />
