@@ -70,13 +70,26 @@
 }
 
 .lightboxPhoto {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: min(100%, var(--photo-width), calc((100dvh - 144px) * var(--photo-ratio)));
     aspect-ratio: var(--photo-ratio);
 }
 
-.lightboxFrame {
-    width: 100%;
-    height: 100%;
+.lightboxPlaceholder {
+    position: absolute;
+    inset: 0;
+}
+
+.lightboxError {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 16px;
+    background: #f4f5f6;
+    color: #646d77;
+    text-align: center;
 }
 
 .lightboxImage {

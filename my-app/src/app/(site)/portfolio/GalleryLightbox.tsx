@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { GalleryPhoto } from '@/lib/galleries';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
+import LightboxPhoto from './LightboxPhoto';
 import styles from './GalleryLightbox.module.scss';
 import { getJustifiedLayout } from './justified-layout';
 
@@ -27,6 +28,26 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
         ? { width: activePhoto.width, height: activePhoto.height }
         : imageSizes[activePhoto.key]);
     const imageUrl = (key: string) => `${publicUrl.replace(/\/$/, '')}/${key}`;
+
+    useEffect(() => {
+        if (activeIndex === null || photos.length < 2) return;
+        const neighbours = new Set([
+            (activeIndex - 1 + photos.length) % photos.length,
+            (activeIndex + 1) % photos.length,
+        ]);
+        const images = [...neighbours].map((index) => {
+            const photo = photos[index];
+            const image = new window.Image();
+            image.decoding = 'async';
+            image.fetchPriority = 'low';
+            image.src = `${publicUrl.replace(/\/$/, '')}/${photo.display_key || photo.key}`;
+            return image;
+        });
+        return () => {
+            // Release the preload elements while keeping the browser's image cache.
+            images.length = 0;
+        };
+    }, [activeIndex, photos, publicUrl]);
 
     useLayoutEffect(() => {
         const grid = gridRef.current;
@@ -177,8 +198,7 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                     close();
                 }}
                 onClick={(event) => {
-                    if (event.target === event.currentTarget ||
-                        (event.target instanceof HTMLElement && event.target.classList.contains(styles.lightboxFrame))) close();
+                    if (event.target === event.currentTarget) close();
                 }}
                 onKeyDown={(event) => {
                     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -197,29 +217,11 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                                 <ChevronLeft size={32} aria-hidden="true" />
                             </button>
                         )}
-                        <div
-                            className={styles.lightboxPhoto}
-                            style={{
-                                '--photo-width': `${activeSize?.width ?? 800}px`,
-                                '--photo-ratio': (activeSize?.width ?? 800) / (activeSize?.height ?? 600),
-                            } as CSSProperties}
-                        >
-                            <LoadingImage
-                                wrapperClassName={styles.lightboxFrame}
-                                className={styles.lightboxImage}
-                                src={imageUrl(activePhoto.display_key || activePhoto.key)}
-                                alt={`${title} — photo ${activeIndex! + 1}`}
-                                width={activeSize?.width}
-                                height={activeSize?.height}
-                                onLoad={(event) => {
-                                    if (activePhoto.width && activePhoto.height) return;
-                                    const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
-                                    if (width && height) {
-                                        setImageSizes((sizes) => ({ ...sizes, [activePhoto.key]: { width, height } }));
-                                    }
-                                }}
-                            />
-                        </div>
+                        <LightboxPhoto
+                            src={imageUrl(activePhoto.display_key || activePhoto.key)}
+                            alt={`${title} — photo ${activeIndex! + 1}`}
+                            size={activeSize || undefined}
+                        />
                         {photos.length > 1 && (
                             <button type="button" className={styles.lightboxNext} onClick={() => move(1)} aria-label="Next photo">
                                 <ChevronRight size={32} aria-hidden="true" />
