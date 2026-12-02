@@ -1,3 +1,4 @@
+import { authorizeAdminRequest } from '@/lib/adminAuth';
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
@@ -33,6 +34,8 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await authorizeAdminRequest(request);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const data = await getGalleryById(id);
@@ -59,6 +62,8 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await authorizeAdminRequest(request);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const body = await request.json();
@@ -156,6 +161,8 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await authorizeAdminRequest(request);
+  if (denied) return denied;
   try {
     const { id } = await params;
 

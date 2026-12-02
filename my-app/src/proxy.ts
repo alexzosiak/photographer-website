@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { ADMIN_SESSION_COOKIE, verifyAdminSession } from './lib/admin-session';
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -10,7 +11,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isLoggedIn = request.cookies.get("admin_auth")?.value === "true";
+  const isLoggedIn = verifyAdminSession(request.cookies.get(ADMIN_SESSION_COOKIE)?.value);
 
   if (!isLoggedIn) {
     return NextResponse.redirect(new URL("/admin/login", request.url));

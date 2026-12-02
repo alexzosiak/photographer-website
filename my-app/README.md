@@ -90,3 +90,39 @@ For production CDN caching, attach an R2 custom domain and configure
 Deleting a photo or gallery also deletes its stored web versions and source.
 
 Run the image-processing and gallery-layout checks with `npm run test:photos`.
+
+## Admin authentication
+
+The existing password login now issues a randomised, HMAC-signed session valid
+for eight hours. Configure both server-only environment variables locally and
+on the hosting platform:
+
+```dotenv
+ADMIN_PASSWORD=<a-long-unique-admin-password>
+ADMIN_SESSION_SECRET=<at-least-32-random-characters>
+```
+
+Generate a signing secret with `openssl rand -hex 32`. Store it in the ignored
+`.env.local` file or the hosting secret settings, never in Git or a
+`NEXT_PUBLIC_*` variable. Restart the development server after configuration
+changes. Missing credentials or a signing secret shorter than 32 characters
+prevent login; there is no fallback to the old `admin_auth=true` cookie.
+
+Cookies are HttpOnly, SameSite=Strict, and Secure in production (use HTTPS).
+Changing either the password or signing secret invalidates all existing
+sessions. Logout clears the browser cookie; a previously copied session token
+remains valid until expiry or credential rotation because sessions are stateless.
+
+Admin pages and all album/photo mutation handlers independently verify the
+session. Admin gallery details and the R2 diagnostic endpoint are also protected;
+public portfolio reads remain public. Mutation handlers, login, and logout
+reject cross-origin browser requests. The diagnostic endpoint is intended only
+for administration, not public health checks.
+
+Login accepts at most 20 attempts per five minutes per server process. This
+is a basic local safeguard, not a distributed limiter. For multi-instance or
+serverless production hosting, also configure a shared limiter or a hosting/WAF
+rule on `/api/login` to enforce one limit across instances.
+
+Run `npm run test:auth` for session tampering/expiry, credential rotation,
+API access, origin checks, login throttling, logout, and admin proxy checks.

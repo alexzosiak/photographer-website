@@ -8,25 +8,33 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const res = await fetch("/api/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ password }),
-    });
-
-    if (!res.ok) {
-      setError("Wrong password");
-      return;
+    if (pending) return;
+    setPending(true);
+    setError('');
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        setError(result.error || 'Unable to sign in. Please try again.');
+        return;
+      }
+      setPassword('');
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setError('Unable to connect. Please try again.');
+    } finally {
+      setPending(false);
     }
-
-    router.push("/admin");
-    router.refresh();
   }
 
   return (
@@ -44,18 +52,22 @@ export default function AdminLoginPage() {
             <input
               className={styles.input}
               type="password"
+              autoComplete="current-password"
+              required
+              maxLength={1024}
+              disabled={pending}
               placeholder="Password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>
 
-          <button className={styles.button} type="submit">
-            Login
+          <button className={styles.button} type="submit" disabled={pending}>
+            {pending ? 'Signing in…' : 'Login'}
           </button>
         </form>
 
-        {error && <p className={styles.error}>{error}</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
       </div>
     </section>
   );

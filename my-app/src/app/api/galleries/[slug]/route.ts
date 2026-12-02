@@ -1,3 +1,4 @@
+import { authorizeAdminRequest } from '@/lib/adminAuth';
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
@@ -25,6 +26,8 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const denied = await authorizeAdminRequest(request);
+  if (denied) return denied;
   try {
     const { slug } = await params;
 

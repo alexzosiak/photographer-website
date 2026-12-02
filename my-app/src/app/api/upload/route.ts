@@ -1,3 +1,4 @@
+import { authorizeAdminRequest } from '@/lib/adminAuth';
 import { NextResponse } from 'next/server';
 import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { r2 } from '@/lib/r2';
@@ -6,6 +7,8 @@ import crypto from 'crypto';
 import { createPhotoVariants, getPhotoVariantKeys, PHOTO_CACHE_CONTROL } from '@/lib/photo-variants';
 
 export async function POST(request: Request) {
+  const denied = await authorizeAdminRequest(request);
+  if (denied) return denied;
     try {
         const formData = await request.formData();
 

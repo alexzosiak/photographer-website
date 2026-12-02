@@ -1,15 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
+import { ADMIN_SESSION_COOKIE, adminCookieOptions, isSameOriginAdminRequest } from '@/lib/admin-session';
 
-export async function POST() {
-  const response = NextResponse.json({ success: true });
-
-  response.cookies.set("admin_auth", "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 0,
-  });
-
-  return response;
+export async function POST(request: Request) {
+    if (!isSameOriginAdminRequest(request)) {
+        return NextResponse.json({ error: 'This request is not allowed' }, { status: 403 });
+    }
+    const response = NextResponse.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
+    response.cookies.set(ADMIN_SESSION_COOKIE, '', { ...adminCookieOptions, maxAge: 0 });
+    response.cookies.set('admin_auth', '', { ...adminCookieOptions, maxAge: 0 });
+    return response;
 }

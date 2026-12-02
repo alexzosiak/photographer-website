@@ -1,8 +1,11 @@
+import { authorizeAdminRequest } from '@/lib/adminAuth';
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { getPhotoVariantKeys } from "@/lib/photo-variants";
 
 export async function POST(request: Request) {
+  const denied = await authorizeAdminRequest(request);
+  if (denied) return denied;
   try {
     const body = await request.json();
 
