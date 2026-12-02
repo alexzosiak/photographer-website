@@ -46,6 +46,8 @@
 }
 
 .lightbox {
+    --viewer-top: max(64px, calc(env(safe-area-inset-top) + 56px));
+    --viewer-bottom: max(12px, env(safe-area-inset-bottom));
     position: fixed;
     inset: 0;
     width: 100%;
@@ -53,7 +55,7 @@
     height: 100dvh;
     max-height: none;
     margin: 0;
-    padding: 72px 80px;
+    padding: var(--viewer-top) 80px var(--viewer-bottom);
     border: 0;
     color: #1f2328;
     background: #fff;
@@ -69,12 +71,35 @@
     &::backdrop { background: #fff; }
 }
 
+.lightboxViewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.lightboxTrack {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+}
+
+.lightboxSlide {
+    display: flex;
+    flex: 0 0 100%;
+    min-width: 0;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
 .lightboxPhoto {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(100%, var(--photo-width), calc((100dvh - 144px) * var(--photo-ratio)));
+    width: min(100%, var(--photo-width), calc((100dvh - var(--viewer-top) - var(--viewer-bottom)) * var(--photo-ratio)));
     aspect-ratio: var(--photo-ratio);
 }
 
@@ -126,7 +151,7 @@
 }
 
 .lightboxClose {
-    top: 16px;
+    top: max(8px, env(safe-area-inset-top));
     right: 20px;
 }
 
@@ -140,21 +165,13 @@
     top: calc(50% - 24px);
 }
 
-.counter {
-    position: absolute;
-    bottom: 24px;
-    left: 0;
-    width: 100%;
-    text-align: center;
-    font-size: 0.875rem;
-    line-height: 1.5;
-}
-
 @media (max-width: 900px) {
     .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .lightbox { padding-inline: 12px; }
+    .lightboxClose { right: 12px; }
     .lightboxPrev,
     .lightboxNext { display: none; }
 }
@@ -165,10 +182,4 @@
         gap: 8px;
     }
 
-    .lightbox { padding: 72px 12px 88px; }
-    .lightboxPhoto {
-        width: min(100%, var(--photo-width), calc((100dvh - 160px) * var(--photo-ratio)));
-    }
-    .lightboxClose { right: 12px; }
-    .counter { bottom: 30px; }
 }

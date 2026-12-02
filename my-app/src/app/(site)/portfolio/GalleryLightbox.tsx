@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { GalleryPhoto } from '@/lib/galleries';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
@@ -16,6 +16,11 @@ type Props = {
 
 export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const [slideDirection, setSlideDirection] = useState(1);
+    const isTransitioning = useRef(false);
+    const handleTransitionChange = useCallback((moving: boolean) => {
+        isTransitioning.current = moving;
+    }, []);
     const [containerWidth, setContainerWidth] = useState(0);
     const [imageSizes, setImageSizes] = useState<Record<string, { width: number; height: number }>>({});
     const gridRef = useRef<HTMLUListElement>(null);
@@ -106,6 +111,8 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
 
     const close = () => setActiveIndex(null);
     const move = (direction: number) => {
+        if (isTransitioning.current) return;
+        setSlideDirection(direction);
         setActiveIndex((index) => index === null ? null : (index + direction + photos.length) % photos.length);
     };
 
@@ -198,7 +205,9 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                     close();
                 }}
                 onClick={(event) => {
-                    if (event.target === event.currentTarget) close();
+                    if (event.target === event.currentTarget || (event.target instanceof HTMLElement &&
+                        (event.target.classList.contains(styles.lightboxSlide) ||
+                         event.target.classList.contains(styles.lightboxViewport)))) close();
                 }}
                 onKeyDown={(event) => {
                     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -209,7 +218,7 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
             >
                 {activePhoto && (
                     <>
-                        <button type="button" className={styles.lightboxClose} onClick={close} aria-label="Close photo" autoFocus>
+                        <button type="button" className={styles.lightboxClose} onClick={close} aria-label="Close photo">
                             <X size={26} aria-hidden="true" />
                         </button>
                         {photos.length > 1 && (
@@ -221,15 +230,14 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                             src={imageUrl(activePhoto.display_key || activePhoto.key)}
                             alt={`${title} — photo ${activeIndex! + 1}`}
                             size={activeSize || undefined}
+                            direction={slideDirection}
+                            onTransitionChange={handleTransitionChange}
                         />
                         {photos.length > 1 && (
                             <button type="button" className={styles.lightboxNext} onClick={() => move(1)} aria-label="Next photo">
                                 <ChevronRight size={32} aria-hidden="true" />
                             </button>
                         )}
-                        <p className={styles.counter} aria-live="polite" aria-atomic="true">
-                            {activeIndex! + 1} / {photos.length}
-                        </p>
                     </>
                 )}
             </dialog>
