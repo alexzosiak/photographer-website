@@ -60,7 +60,7 @@ const Price = () => {
                             className={styles.price__image}
                             src={image}
                             alt={`Wedding ${title}`}
-                            sizes="(max-width: 640px) 85vw, (max-width: 1024px) 40vw, 400px"
+                            sizes="(max-width: 360px) calc(100vw - 74px), (max-width: 480px) calc(100vw - 82px), (max-width: 640px) 398px, (max-width: 1100px) calc((100vw - 156px) / 2), 300px"
                         />
                         <h2 className={styles.price__packageTitle}>{title}</h2>
                         <ul className={styles.price__features}>

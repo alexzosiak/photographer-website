@@ -2,14 +2,15 @@ import Price from '@/components/price-page/price/Price';
 import Faq from '@/components/price-page/faq/Faq';
 import SectionDivider from '@/components/shared/devider/Devider';
 import PhotographerQuote from '@/components/price-page/photographer-quote/PhotographerQuote';
+import styles from './page.module.scss';
 
 const PricePage = () => {
     return (
         <>
             <Price/>
-            <SectionDivider/>
+            <SectionDivider className={styles.divider}/>
             <PhotographerQuote/>
-            <SectionDivider/>
+            <SectionDivider className={styles.divider}/>
             <Faq/>
         </>
     )

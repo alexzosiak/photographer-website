@@ -185,6 +185,14 @@
         outline-offset: 4px;
     }
 
+    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+        &__input {
+            // Smaller field text triggers automatic focus zoom in mobile Safari.
+            font-size: max(16px, 1rem);
+            min-height: 48px;
+        }
+    }
+
     @media (max-width: 800px) {
         &__card {
             grid-template-columns: minmax(0, 1fr);
