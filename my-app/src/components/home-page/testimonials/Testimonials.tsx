@@ -105,7 +105,7 @@ const Testimonials = () => {
                         src={testimonial.image}
                         alt={`${testimonial.name} on their wedding day`}
                         className={styles.image}
-                        sizes="(max-width: 700px) calc(100vw - 80px), (max-width: 1280px) 36vw, 400px"
+                        sizes="(max-width: 402px) calc(100vw - 82px), (max-width: 767px) 320px, (max-width: 1023px) 34vw, 320px"
                     />
                     <div className={styles.content}>
                         <span className={styles.quoteMark} aria-hidden="true">“</span>

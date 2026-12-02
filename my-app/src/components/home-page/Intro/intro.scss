@@ -3,13 +3,14 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding-top: 7rem;
+    padding: clamp(3.5rem, 8vw, 7rem) 1.25rem 0;
 
     &__title {
-        width: 45rem;
+        width: 100%;
+        max-width: 45rem;
         text-align: center;
         margin-bottom: 1rem;
-        font-size: 3rem;
+        font-size: clamp(2rem, 4.5vw, 3rem);
         line-height: 2.25rem;
         font-weight: 300;
         line-height: 1.2;
@@ -19,41 +20,30 @@
         text-align: center;
         margin-bottom: 2rem;
         max-width: 36rem;
-        font-size: 0.75rem;
+        font-size: 1rem;
         line-height: 1rem;
         line-height: 1.85;
     }
 
     &__list {
-     
         display: grid;
-        grid-template-columns: repeat(4, 250px);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         justify-content: center;
         align-items: center;
         gap: 1rem;
         width: 100%;
-        max-width: 78rem;
+        max-width: 65.5rem;
         margin: 2rem auto 0;
-        padding-inline: 1.25rem;
-
-        // @media (min-width: 640px) {
-        //     grid-template-columns: repeat(3, minmax(0, 1fr));
-        //     gap: 1rem;
-        //     padding-inline: 1.5rem;
-        // }
-
-        // @media (min-width: 1024px) {
-        //     grid-template-columns: repeat(3, minmax(0, 1fr));
-        // }
-
+        padding: 0;
         &-item {
             position: relative;
+            min-width: 0;
             aspect-ratio: 4 / 5;
             overflow: hidden;
-            &:nth-child(4n + 1), 
+            &:nth-child(4n + 1),
             &:nth-child(4n + 3) {
-        transform: translateY(-10px);
-    }
+                transform: translateY(-10px);
+            }
         }
     }
 
@@ -63,6 +53,9 @@
 
     &__button {
         display: inline-flex;
+        max-width: 100%;
+        min-height: 48px;
+        text-align: center;
         cursor: pointer;
         align-items: center;
         justify-content: center;
@@ -101,5 +94,23 @@
                 transition: none;
             }
         }
+    }
+    @media (min-width: 641px) and (max-width: 1023px) {
+        &__list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            &-item {
+                &:nth-child(n) { transform: none; }
+                &:nth-child(3n + 2) { transform: translateY(10px); }
+            }
+        }
+    }
+
+    @media (max-width: 640px) {
+        &__list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            &-item:nth-child(n) { transform: none; }
+        }
+        &__button { margin-top: 2rem; }
     }
 }

@@ -8,9 +8,10 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 21.6rem);
         align-items: center;
         gap: 2rem;
-        width: 960px;
+        width: 100%;
+        max-width: 960px;
         margin-inline: auto;
-        padding: 64px;
+        padding: clamp(1.25rem, 4vw, 4rem);
         border: 1px solid rgb(75 82 90 / 0.3);
     }
 
@@ -19,7 +20,7 @@
 
         &-title {
             margin-bottom: 1.5rem;
-            font-size: 2.5rem;
+            font-size: clamp(2rem, 4vw, 2.5rem);
             line-height: 1.15;
         }
 
@@ -31,7 +32,7 @@
 
         &-item {
             list-style-type: disc;
-            font-size: 0.875rem;
+            font-size: 1rem;
             line-height: 1.7;
             color: rgb(92 100 109);
         }
@@ -53,6 +54,13 @@
 
         &__img {
             justify-self: center;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        &__container {
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+            gap: 1.5rem;
         }
     }
 }

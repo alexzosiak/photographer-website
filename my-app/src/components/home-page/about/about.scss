@@ -8,7 +8,8 @@
         justify-content: space-between;
         align-items: center;
         gap: 2.5rem;
-        width: 1024px;
+        width: 100%;
+        max-width: 1024px;
         padding: 34px;
     }
 
@@ -17,19 +18,21 @@
         flex-direction: column;
         gap: 20px;
 
-        width: 518px;
+        flex: 1;
+        min-width: 0;
     }
 
     &__dics {
-        font-size: 3rem;
-        line-height: 2.5rem;
+        font-size: clamp(2rem, 4.5vw, 3rem);
+        line-height: 1.15;
         font-weight: 300;
         color: rgb(31 35 40);
     }
 
     &__title {
         display: block;
-        font-size: 10px;
+        font-size: 0.75rem;
+        line-height: 1.6;
         font-family: var(--font-jakarta), sans-serif;
         text-transform: uppercase;
         letter-spacing: 0.32em;
@@ -38,15 +41,15 @@
 
     &__subtitle {
         font-family: var(--font-jakarta), sans-serif;
-        font-size: 0.75rem;
-        line-height: 1rem;
+        font-size: 0.875rem;
+        line-height: 1.6;
         text-transform: uppercase;
         letter-spacing: 0.2em;
         color: rgb(100 109 119);
     }
 
     &__text {
-        font-size: 0.75rem;
+        font-size: 1rem;
         line-height: 1rem;
         line-height: 1.85;
         color: rgb(92 100 109);
@@ -60,8 +63,20 @@
 
     &__image {
         display: block;
-        width: 100%;
+        width: 38%;
         max-width: 354px;
         height: auto;
+    }
+    @media (max-width: 1023px) {
+        &__container { padding: 0 1.5rem; gap: 2rem; }
+    }
+
+    @media (max-width: 767px) {
+        &__container {
+            flex-direction: column;
+            padding-inline: 1.25rem;
+        }
+        &__image { width: 100%; }
+        &__content { width: 100%; max-width: 36rem; }
     }
 }

@@ -1,0 +1,7 @@
+@media (max-width: 1023px) {
+    .divider:global(.section-divider) { padding-block: 4rem; }
+}
+
+@media (max-width: 767px) {
+    .divider:global(.section-divider) { padding: 3rem 1.25rem; }
+}

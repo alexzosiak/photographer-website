@@ -6,10 +6,10 @@ import './intro.scss';
 
 const Intro = () => {
     const imageSizes = `
-        (min-width: 1248px) 288px,
-        (min-width: 1024px) calc((100vw - 120px) / 4),
-        (min-width: 640px) calc((100vw - 96px) / 3),
-        calc((100vw - 56px) / 2)
+        (min-width: 1088px) 250px,
+        (min-width: 1024px) calc((100vw - 88px) / 4),
+        (min-width: 641px) calc((100vw - 72px) / 3),
+        calc((100vw - 52px) / 2)
     `;
 
     return (

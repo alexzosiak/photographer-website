@@ -4,13 +4,15 @@
     justify-content: flex-end;
     align-items: center;
     position: relative;
-    padding-bottom: 6rem;
-    height: 84vh;
+    padding: 3rem 1.25rem 4rem;
+    min-height: 36rem;
+    height: 84svh;
     width: 100%;
     overflow: hidden;
 
     @media (min-width: 768px) {
-        height: 90vh;
+        height: 90svh;
+        padding-bottom: 6rem;
     }
 
     // align-items: center; height: 100vh;
@@ -26,7 +28,9 @@
     &__title {
         text-align: center;
         margin-bottom: 0.75rem;
-        font-size: 10px;
+        max-width: 100%;
+        font-size: 0.75rem;
+        line-height: 1.6;
         text-transform: uppercase;
         letter-spacing: 0.38em;
         color: rgb(255 255 255);
@@ -64,14 +68,14 @@
         text-align: center;
         margin-bottom: 2rem;
         max-width: 36rem;
-        font-size: 0.75rem;
-        line-height: 1rem;
+        font-size: 1rem;
+        line-height: 1.6;
         font-weight: 300;
         letter-spacing: 0.05em;
         color: rgb(255 255 255 / 0.9);
         @media (min-width: 640px) {
-            font-size: 0.875rem;
-            line-height: 1.25rem;
+            font-size: 1rem;
+            line-height: 1.6;
         }
         @media (min-width: 768px) {
             font-size: 1rem;
@@ -81,6 +85,9 @@
 
     &__button-container {
         display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
         gap: 16px;
     }
 
@@ -126,5 +133,28 @@
         &:hover {
             background-color: rgb(255 255 255 / 0.15);
         }
+    }
+    &__button-portfolio,
+    &__button-contact {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        text-align: center;
+    }
+
+    @media (max-width: 540px) {
+        &__subtitle { font-size: clamp(2rem, 8.5vw, 2.75rem); }
+        &__button-container {
+            flex-direction: column;
+            width: min(100%, 20rem);
+            gap: 12px;
+        }
+    }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+        min-height: 28rem;
+        height: auto;
+        padding-block: 4rem 3rem;
     }
 }

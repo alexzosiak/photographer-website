@@ -5,6 +5,7 @@ import ForYou from '@/components/home-page/for-you/Foryou';
 import ContactCta from '@/components/home-page/contact-cta/Contact-cta';
 import Testimonials from '@/components/home-page/testimonials/Testimonials';
 import SectionDivider from '@/components/shared/devider/Devider';
+import styles from './home.module.scss';
 
 
 export default function Home() {
@@ -12,13 +13,13 @@ export default function Home() {
         <>
             <Hero />
             <Intro />
-            <SectionDivider/>
+            <SectionDivider className={styles.divider}/>
             <About/>
-            <SectionDivider/>
+            <SectionDivider className={styles.divider}/>
             <ForYou/>
-            <SectionDivider/>
+            <SectionDivider className={styles.divider}/>
             <Testimonials/>
-            <SectionDivider/>
+            <SectionDivider className={styles.divider}/>
             <ContactCta/>
         </>
     );

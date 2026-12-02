@@ -9,7 +9,7 @@ const About = () => {
                     src={Victoria}
                     alt="Viktoria, wedding and family photographer"
                     className="about__image"
-                    sizes="(max-width: 448px) 100vw, 448px"
+                    sizes="(max-width: 394px) calc(100vw - 40px), (max-width: 767px) 354px, (max-width: 1023px) 36vw, 354px"
                 />
                 <div className="about__content">
                     <h2 className="about__title">About Your Photographer</h2>
