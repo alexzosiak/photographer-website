@@ -54,18 +54,6 @@ export default async function AdminGalleriesPage() {
                                 <p className={styles.slug}>/{gallery.slug}</p>
                             </div>
 
-                            {gallery.tags.length > 0 ? (
-                                <div className={styles.tags}>
-                                    {gallery.tags.map((tag) => (
-                                        <span key={tag} className={styles.tag}>
-                                            {tag}
-                                        </span>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className={styles.noTags}>No tags added</p>
-                            )}
-
                             <Link
                                 href={`/admin/galleries/${gallery.id}`}
                                 className={styles.editLink}

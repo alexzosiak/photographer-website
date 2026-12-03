@@ -27,7 +27,7 @@ export default function DeletePhotoButton({ photoId }: Props) {
   }
 
   return (
-    <button type="button" onClick={handleDelete}>
+    <button type="button" onClick={handleDelete} aria-label="Delete photo" title="Delete photo">
       ×
     </button>
   );

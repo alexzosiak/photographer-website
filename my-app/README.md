@@ -126,3 +126,16 @@ rule on `/api/login` to enforce one limit across instances.
 
 Run `npm run test:auth` for session tampering/expiry, credential rotation,
 API access, origin checks, login throttling, logout, and admin proxy checks.
+
+## Home page metadata example
+
+`src/app/(site)/page.tsx` exports the home page's `metadata`: its browser/search
+title, description, and Open Graph/Twitter share information. The share image
+uses the existing hero photograph. These values apply to the home page only.
+
+Once the public domain is known, set the server-side variable `SITE_URL` to
+its full origin, for example `https://your-domain.ie`, then rebuild/redeploy.
+Until it is configured, the page emits its title, description, and social text,
+but omits the canonical URL, Open Graph URL, and share image rather than
+publishing a made-up domain or localhost address. With `SITE_URL`, relative
+image URLs resolve against that origin and the large-image card is enabled.

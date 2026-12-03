@@ -1,37 +1,37 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
+import { useRouter } from 'next/navigation';
 
 type Props = {
-  galleryId: string;
+    galleryId: string;
 };
 
 export default function DeleteGalleryButton({ galleryId }: Props) {
-  const router = useRouter();
+    const router = useRouter();
 
-  async function handleDelete() {
-    const confirmed = confirm(
-      "Delete this gallery? Cover and photos will be removed from R2."
-    );
+    async function handleDelete() {
+        const confirmed = confirm(
+            'Delete this gallery? Cover and photos will be removed from R2.',
+        );
 
-    if (!confirmed) return;
+        if (!confirmed) return;
 
-    const res = await fetch(`/api/admin/galleries/${galleryId}`, {
-      method: "DELETE",
-    });
+        const res = await fetch(`/api/admin/galleries/${galleryId}`, {
+            method: 'DELETE',
+        });
 
-    if (!res.ok) {
-      alert("Failed to delete gallery");
-      return;
+        if (!res.ok) {
+            alert('Failed to delete gallery');
+            return;
+        }
+
+        router.push('/admin/galleries');
+        router.refresh();
     }
 
-    router.push("/admin/galleries");
-    router.refresh();
-  }
-
-  return (
-    <button type="button" onClick={handleDelete}>
-      Delete gallery
-    </button>
-  );
+    return (
+        <button type="button" onClick={handleDelete}>
+            Delete gallery
+        </button>
+    );
 }

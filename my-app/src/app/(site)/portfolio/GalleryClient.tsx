@@ -5,7 +5,6 @@ import { useState } from 'react';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
 import styles from './page.module.scss';
 
-const filters = ['All', 'Family', 'Wedding', 'Couple', 'Pregnancy'];
 
 type Gallery = {
     id: string;
