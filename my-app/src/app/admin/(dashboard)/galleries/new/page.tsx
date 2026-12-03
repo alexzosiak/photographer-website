@@ -5,8 +5,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from './page.module.scss';
 
-const availableTags = ['Family', 'Wedding', 'Couple', 'Pregnancy'];
-
 export default function NewGalleryPage() {
     const router = useRouter();
 
@@ -14,16 +12,6 @@ export default function NewGalleryPage() {
     const [slug, setSlug] = useState('');
     const [coverKey, setCoverKey] = useState('');
     const [coverFile, setCoverFile] = useState<File | null>(null);
-    const [selectedTags, setSelectedTags] = useState<string[]>([]);
-
-    function toggleTag(tag: string) {
-        setSelectedTags((prev) =>
-            prev.includes(tag)
-                ? prev.filter((item) => item !== tag)
-                : [...prev, tag],
-        );
-    }
-
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const currentSlug = slug.trim();
@@ -67,7 +55,6 @@ export default function NewGalleryPage() {
                 title,
                 slug: currentSlug,
                 coverKey: nextCoverKey,
-                tags: selectedTags,
             }),
         });
 
@@ -107,23 +94,6 @@ export default function NewGalleryPage() {
                         placeholder="family-session"
                     />
                 </label>
-
-                <fieldset className={styles.fieldset}>
-                    <legend>Tags</legend>
-
-                    <div className={styles.tags}>
-                        {availableTags.map((tag) => (
-                            <label key={tag} className={styles.checkbox}>
-                                <input
-                                    type="checkbox"
-                                    checked={selectedTags.includes(tag)}
-                                    onChange={() => toggleTag(tag)}
-                                />
-                                <span>{tag}</span>
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
 
                 <div className={styles.coverUpload}>
                     <h2>Cover</h2>

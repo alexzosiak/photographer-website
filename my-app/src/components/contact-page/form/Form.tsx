@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useId, useRef, useState, type FormEvent } from 'react';
-import portrait from '@/components/app-form/Vika.png';
+import portrait from '@/test-img/1.png';
 import styles from './form.module.scss';
 
 const fields = [

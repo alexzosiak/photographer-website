@@ -6,7 +6,6 @@ export type GalleryListItem = {
     slug: string;
     cover_key: string | null;
     coverUrl: string | null;
-    tags: string[];
 };
 
 export type GalleryDetails = {
@@ -14,17 +13,15 @@ export type GalleryDetails = {
     title: string;
     slug: string;
     cover_key: string | null;
-    tags?: string[];
 };
 
 export type GalleryPhoto = {
     id: string;
-    key: string;
     sort_order: number;
-    preview_key: string | null;
-    display_key: string | null;
-    width: number | null;
-    height: number | null;
+    preview_key: string;
+    display_key: string;
+    width: number;
+    height: number;
 };
 
 function getPublicR2Url() {
@@ -40,15 +37,8 @@ export async function getGalleries(): Promise<GalleryListItem[]> {
       g.title,
       g.slug,
       g.cover_key,
-      g.created_at,
-      COALESCE(
-        json_agg(t.name) FILTER (WHERE t.name IS NOT NULL),
-        '[]'
-      ) AS tags
+      g.created_at
     FROM galleries g
-    LEFT JOIN gallery_tags gt ON gt.gallery_id = g.id
-    LEFT JOIN tags t ON t.id = gt.tag_id
-    GROUP BY g.id
     ORDER BY g.created_at DESC;
   `);
 
@@ -87,7 +77,7 @@ export async function getGalleryBySlug(slug: string): Promise<{
     SELECT *
     FROM photos
     WHERE gallery_id = $1
-    ORDER BY sort_order ASC
+    ORDER BY sort_order ASC, created_at ASC, id ASC
     `,
         [gallery.id],
     );
@@ -99,22 +89,12 @@ export async function getGalleryBySlug(slug: string): Promise<{
 }
 
 export async function getGalleryById(id: string): Promise<{
-    gallery: GalleryDetails & { tags: string[] };
+    gallery: GalleryDetails;
     photos: GalleryPhoto[];
 } | null> {
     const galleryResult = await pool.query(
         `
-    SELECT
-      g.*,
-      COALESCE(
-        json_agg(t.name) FILTER (WHERE t.name IS NOT NULL),
-        '[]'
-      ) AS tags
-    FROM galleries g
-    LEFT JOIN gallery_tags gt ON gt.gallery_id = g.id
-    LEFT JOIN tags t ON t.id = gt.tag_id
-    WHERE g.id = $1
-    GROUP BY g.id
+    SELECT * FROM galleries WHERE id = $1
     `,
         [id],
     );
@@ -128,7 +108,7 @@ export async function getGalleryById(id: string): Promise<{
     SELECT *
     FROM photos
     WHERE gallery_id = $1
-    ORDER BY sort_order ASC
+    ORDER BY sort_order ASC, created_at ASC, id ASC
     `,
         [id],
     );

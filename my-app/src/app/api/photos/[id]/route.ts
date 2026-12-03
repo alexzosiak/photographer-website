@@ -15,7 +15,7 @@ export async function DELETE(
 
         const photoResult = await pool.query(
             `
-      SELECT key, preview_key, display_key
+      SELECT preview_key, display_key
       FROM photos
       WHERE id = $1
       `,
@@ -30,9 +30,7 @@ export async function DELETE(
         }
 
         const photo = photoResult.rows[0];
-        const keys = [photo.key, photo.preview_key, photo.display_key].filter(
-            Boolean,
-        );
+        const keys = [photo.preview_key, photo.display_key];
 
         const deletion = await r2.send(
             new DeleteObjectsCommand({

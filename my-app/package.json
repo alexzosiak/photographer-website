@@ -6,8 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "photos:optimize": "node scripts/optimize-existing-photos.mjs",
-    "test:photos": "node --test tests/photo-variants.test.mjs 'src/app/(site)/portfolio/justified-layout.test.cjs'",
+    "photos:organize": "node scripts/organize-photo-storage.mjs",
+    "test:photos": "node --test tests/photo-variants.test.mjs tests/photo-upload.test.cjs 'src/app/(site)/portfolio/justified-layout.test.cjs'",
     "test:auth": "node --test tests/admin-auth.test.cjs"
   },
   "dependencies": {

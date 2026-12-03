@@ -21,6 +21,10 @@ const Admin = async () => {
                         <span>Manage Galleries</span>
                         <span className={styles.arrow}>→</span>
                     </Link>
+                    <Link href="/admin/intro" className={styles.action}>
+                        <span>Manage Intro</span>
+                        <span className={styles.arrow}>→</span>
+                    </Link>
                 </li>
             </ul>
         </section>

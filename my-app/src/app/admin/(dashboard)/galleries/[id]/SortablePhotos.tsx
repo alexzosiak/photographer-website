@@ -8,8 +8,7 @@ import styles from './page.module.scss';
 
 type Photo = {
     id: string;
-    key: string;
-    preview_key?: string | null;
+    preview_key: string;
     sort_order: number;
 };
 
@@ -115,7 +114,7 @@ export default function SortablePhotos({ photos, title, publicUrl }: Props) {
                         <LoadingImage
                             wrapperClassName={styles.photoFrame}
                             className={styles.photo}
-                            src={`${publicUrl.replace(/\/$/, '')}/${(photo.preview_key || photo.key).replace(/^\//, '')}`}
+                            src={`${publicUrl.replace(/\/$/, '')}/${photo.preview_key.replace(/^\//, '')}`}
                             alt={`${title} — photo ${index + 1}`}
                             loading="lazy"
                             decoding="async"

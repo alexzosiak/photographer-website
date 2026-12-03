@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
 import styles from './page.module.scss';
 
@@ -11,7 +10,6 @@ type Gallery = {
     title: string;
     slug: string;
     coverUrl: string | null;
-    tags: string[];
 };
 
 type Props = {
@@ -19,20 +17,11 @@ type Props = {
 };
 
 export default function GalleryClient({ galleries }: Props) {
-    const [activeFilter, setActiveFilter] = useState('All');
-
-    const filteredGalleries =
-        activeFilter === 'All'
-            ? galleries
-            : galleries.filter((gallery) =>
-                  gallery.tags.includes(activeFilter),
-              );
-
     return (
         <>
-            {filteredGalleries.length > 0 ? (
+            {galleries.length > 0 ? (
                 <div className={styles.grid}>
-                    {filteredGalleries.map((gallery) => (
+                    {galleries.map((gallery) => (
                         <Link
                             key={gallery.id}
                             href={`/portfolio/${gallery.slug}`}
@@ -53,9 +42,7 @@ export default function GalleryClient({ galleries }: Props) {
                             </div>
 
                             <span className={styles.cardMeta}>
-                                {gallery.tags.length > 0
-                                    ? gallery.tags.join(' / ')
-                                    : 'Photo story'}
+                                Photo story
                             </span>
                             <h2 className={styles.cardTitle}>
                                 {gallery.title}
@@ -65,7 +52,7 @@ export default function GalleryClient({ galleries }: Props) {
                 </div>
             ) : (
                 <div className={styles.empty}>
-                    <p>No galleries in this category yet.</p>
+                    <p>No galleries yet.</p>
                 </div>
             )}
         </>

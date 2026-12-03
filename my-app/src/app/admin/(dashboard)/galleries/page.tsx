@@ -18,7 +18,7 @@ export default async function AdminGalleriesPage() {
                     </Link>
                     <h1 className={styles.title}>Admin Galleries</h1>
                     <p className={styles.subtitle}>
-                        Manage covers, tags and photo stories shown on the
+                        Manage covers and photo stories shown on the
                         public gallery.
                     </p>
                 </div>

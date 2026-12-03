@@ -38,7 +38,7 @@ export default async function AdminGalleryEditPage({
             </div>
 
             <EditGalleryForm gallery={gallery} />
-            <UploadPhotoForm galleryId={gallery.id} slug={gallery.slug} />
+            <UploadPhotoForm galleryId={gallery.id} />
             <DeleteGalleryButton galleryId={gallery.id} />
 
             <div className={styles.photosHeader}>

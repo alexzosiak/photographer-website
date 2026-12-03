@@ -1,37 +1,29 @@
+
+BEGIN;
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS galleries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  title TEXT NOT NULL,
-  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  slug TEXT UNIQUE NOT NULL CHECK (length(trim(slug)) > 0),
   cover_key TEXT,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS photos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   gallery_id UUID NOT NULL REFERENCES galleries(id) ON DELETE CASCADE,
-  key TEXT NOT NULL,
-  sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMP DEFAULT NOW()
+  preview_key TEXT UNIQUE NOT NULL,
+  display_key TEXT UNIQUE NOT NULL,
+  width INTEGER NOT NULL CHECK (width BETWEEN 1 AND 2600),
+  height INTEGER NOT NULL CHECK (height BETWEEN 1 AND 2600),
+  sort_order INTEGER NOT NULL DEFAULT 0 CHECK (sort_order >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (preview_key <> display_key)
 );
 
-CREATE TABLE IF NOT EXISTS tags (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT UNIQUE NOT NULL
-);
+CREATE INDEX IF NOT EXISTS photos_gallery_order_idx ON photos (gallery_id, sort_order, created_at, id);
 
-CREATE TABLE IF NOT EXISTS gallery_tags (
-  gallery_id UUID NOT NULL REFERENCES galleries(id) ON DELETE CASCADE,
-  tag_id UUID NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
-  PRIMARY KEY (gallery_id, tag_id)
-);
-
-INSERT INTO tags (name)
-VALUES 
-('Family'),
-('Wedding'),
-('Couple'),
-('Pregnancy')
-ON CONFLICT (name) DO NOTHING;
+COMMIT;

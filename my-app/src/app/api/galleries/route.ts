@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     try {
         const body = await request.json();
 
-        const { title, slug, coverKey, tags } = body;
+        const { title, slug, coverKey } = body;
 
         if (!title || !slug) {
             return NextResponse.json(
@@ -43,18 +43,6 @@ export async function POST(request: Request) {
         );
 
         const gallery = galleryResult.rows[0];
-
-        if (Array.isArray(tags) && tags.length > 0) {
-            await pool.query(
-                `
-          INSERT INTO gallery_tags (gallery_id, tag_id)
-          SELECT $1, id
-          FROM tags
-          WHERE name = ANY($2::text[])
-        `,
-                [gallery.id, tags],
-            );
-        }
 
         return NextResponse.json({ gallery }, { status: 201 });
     } catch (error) {

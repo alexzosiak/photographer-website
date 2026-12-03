@@ -6,10 +6,9 @@ import styles from "./UploadPhotoForm.module.scss";
 
 type Props = {
   galleryId: string;
-  slug: string;
 };
 
-export default function UploadPhotoForm({ galleryId, slug }: Props) {
+export default function UploadPhotoForm({ galleryId }: Props) {
   const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedCount, setUploadedCount] = useState(0);
@@ -26,6 +25,7 @@ export default function UploadPhotoForm({ galleryId, slug }: Props) {
 
   async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
+    const input = event.currentTarget;
 
     if (files.length === 0) return;
 
@@ -42,7 +42,7 @@ export default function UploadPhotoForm({ galleryId, slug }: Props) {
         const formData = new FormData();
 
         formData.append("file", file);
-        formData.append("slug", slug);
+        formData.append("galleryId", galleryId);
         formData.append("type", "photo");
 
         const uploadRes = await fetch("/api/upload", {
@@ -53,39 +53,21 @@ export default function UploadPhotoForm({ galleryId, slug }: Props) {
         const uploadData = await uploadRes.json();
 
         if (!uploadRes.ok) {
-          alert(`Upload failed: ${file.name}`);
-          continue;
-        }
-
-        const photoRes = await fetch("/api/photos", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            galleryId,
-            key: uploadData.key,
-            previewKey: uploadData.previewKey,
-            displayKey: uploadData.displayKey,
-            width: uploadData.width,
-            height: uploadData.height,
-          }),
-        });
-
-        if (!photoRes.ok) {
-          alert(`Photo save failed: ${file.name}`);
+          alert(`${file.name}: ${uploadData.error || 'Upload failed'}`);
           continue;
         }
 
         setUploadedCount((count) => count + 1);
       }
 
-      router.refresh();
+    } catch {
+      alert('Unable to upload photos. Please try again.');
     } finally {
+      router.refresh();
       setIsUploading(false);
       setCurrentFileName("");
       setPhotoUploadLock(false);
-      event.target.value = "";
+      input.value = "";
     }
   }
 

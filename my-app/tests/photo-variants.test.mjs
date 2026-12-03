@@ -16,8 +16,8 @@ test('4000x6000 photo becomes proportional preview and display versions', async 
     const preview = await sharp(variants.preview).metadata();
     const display = await sharp(variants.display).metadata();
     assert.deepEqual([preview.width, preview.height, preview.format], [533, 800, 'webp']);
-    assert.deepEqual([display.width, display.height], [1600, 2400]);
-    assert.deepEqual([variants.width, variants.height], [1600, 2400]);
+    assert.deepEqual([display.width, display.height, display.format], [1733, 2600, 'webp']);
+    assert.deepEqual([variants.width, variants.height], [1733, 2600]);
     assert.deepEqual(source, original, 'original bytes must stay unchanged');
 });
 
@@ -25,7 +25,7 @@ test('landscape photos preserve their proportions', async () => {
     const variants = await createPhotoVariants(await image(3000, 2000));
     const preview = await sharp(variants.preview).metadata();
     assert.deepEqual([preview.width, preview.height], [800, 533]);
-    assert.deepEqual([variants.width, variants.height], [2400, 1600]);
+    assert.deepEqual([variants.width, variants.height], [2600, 1733]);
 });
 
 test('EXIF rotation is applied before computing dimensions', async () => {
@@ -47,10 +47,9 @@ test('invalid input fails instead of producing broken web versions', async () =>
     await assert.rejects(() => createPhotoVariants(Buffer.from('not an image')));
 });
 
-test('variant keys are distinct and remain inside the original gallery folder', () => {
-    const key = 'galleries/story/uuid/original';
-    assert.deepEqual(getPhotoVariantKeys(key), {
-        previewKey: `${key}.preview.webp`,
-        displayKey: `${key}.display.webp`,
+test('a photo has exactly two WebP keys in its gallery folder', () => {
+    assert.deepEqual(getPhotoVariantKeys('wedding-story', 'photo-id'), {
+        previewKey: 'galleries/wedding-story/preview/photo-id.webp',
+        displayKey: 'galleries/wedding-story/display/photo-id.webp',
     });
 });

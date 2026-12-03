@@ -9,7 +9,7 @@ import styles from './GalleryLightbox.module.scss';
 import { getJustifiedLayout } from './justified-layout';
 
 type Props = {
-    photos: Pick<GalleryPhoto, 'id' | 'key' | 'preview_key' | 'display_key' | 'width' | 'height'>[];
+    photos: Pick<GalleryPhoto, 'id' | 'preview_key' | 'display_key' | 'width' | 'height'>[];
     title: string;
     publicUrl: string;
 };
@@ -22,16 +22,13 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
         isTransitioning.current = moving;
     }, []);
     const [containerWidth, setContainerWidth] = useState(0);
-    const [imageSizes, setImageSizes] = useState<Record<string, { width: number; height: number }>>({});
     const gridRef = useRef<HTMLUListElement>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const swipeStart = useRef<{ x: number; y: number } | null>(null);
     const suppressClickUntil = useRef(0);
     const isOpen = activeIndex !== null;
     const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
-    const activeSize = activePhoto && (activePhoto.width && activePhoto.height
-        ? { width: activePhoto.width, height: activePhoto.height }
-        : imageSizes[activePhoto.key]);
+    const activeSize = activePhoto && { width: activePhoto.width, height: activePhoto.height };
     const imageUrl = (key: string) => `${publicUrl.replace(/\/$/, '')}/${key}`;
 
     useEffect(() => {
@@ -45,7 +42,7 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
             const image = new window.Image();
             image.decoding = 'async';
             image.fetchPriority = 'low';
-            image.src = `${publicUrl.replace(/\/$/, '')}/${photo.display_key || photo.key}`;
+            image.src = imageUrl(photo.display_key);
             return image;
         });
         return () => {
@@ -67,32 +64,15 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
         return () => observer.disconnect();
     }, []);
 
-    useEffect(() => {
-        // Cached images can finish loading before React attaches the load handler.
-        const loadedSizes: Record<string, { width: number; height: number }> = {};
-        gridRef.current?.querySelectorAll<HTMLImageElement>('img').forEach((image) => {
-            const key = image.dataset.photoKey;
-            if (key && !photos.some((photo) => photo.key === key && photo.width && photo.height) && image.complete && image.naturalWidth && image.naturalHeight) {
-                loadedSizes[key] = { width: image.naturalWidth, height: image.naturalHeight };
-            }
-        });
-        if (Object.keys(loadedSizes).length > 0) {
-            setImageSizes((sizes) => ({ ...sizes, ...loadedSizes }));
-        }
-    }, [photos]);
-
     const layout = useMemo(() => getJustifiedLayout(
-        photos.map((photo) => {
-            const size = photo.width && photo.height ? { width: photo.width, height: photo.height } : imageSizes[photo.key];
-            return size ? size.width / size.height : 1.5;
-        }),
+        photos.map((photo) => photo.width / photo.height),
         containerWidth,
         {
             gap: containerWidth <= 540 ? 8 : 16,
             targetHeight: containerWidth <= 540 ? 200 : containerWidth <= 900 ? 240 : 300,
             maxRowItems: containerWidth <= 540 ? 2 : 6,
         },
-    ), [photos, imageSizes, containerWidth]);
+    ), [photos, containerWidth]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -138,24 +118,12 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                             aria-haspopup="dialog"
                         >
                             <LoadingImage
-                                src={imageUrl(photo.preview_key || photo.key)}
-                                data-photo-key={photo.key}
+                                src={imageUrl(photo.preview_key)}
                                 alt={`${title} — photo ${index + 1}`}
                                 loading="lazy"
                                 decoding="async"
-                                width={photo.width || imageSizes[photo.key]?.width}
-                                height={photo.height || imageSizes[photo.key]?.height}
-                                onLoad={(event) => {
-                                    if (photo.width && photo.height) return;
-                                    const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
-                                    if (!width || !height) return;
-                                    setImageSizes((sizes) => {
-                                        const previous = sizes[photo.key];
-                                        return previous?.width === width && previous.height === height
-                                            ? sizes
-                                            : { ...sizes, [photo.key]: { width, height } };
-                                    });
-                                }}
+                                width={photo.width}
+                                height={photo.height}
                             />
                         </button>
                     </li>
@@ -227,7 +195,7 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                             </button>
                         )}
                         <LightboxPhoto
-                            src={imageUrl(activePhoto.display_key || activePhoto.key)}
+                            src={imageUrl(activePhoto.display_key)}
                             alt={`${title} — photo ${activeIndex! + 1}`}
                             size={activeSize || undefined}
                             direction={slideDirection}

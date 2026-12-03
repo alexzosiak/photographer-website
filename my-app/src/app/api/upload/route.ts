@@ -1,90 +1,106 @@
 import { authorizeAdminRequest } from '@/lib/adminAuth';
 import { NextResponse } from 'next/server';
-import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { r2 } from '@/lib/r2';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { deleteR2Keys, r2 } from '@/lib/r2';
+import { pool } from '@/lib/db';
 import sharp from 'sharp';
-import crypto from 'crypto';
+import { randomUUID } from 'node:crypto';
 import { createPhotoVariants, getPhotoVariantKeys, PHOTO_CACHE_CONTROL } from '@/lib/photo-variants';
 
+export const runtime = 'nodejs';
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
 export async function POST(request: Request) {
-  const denied = await authorizeAdminRequest(request);
-  if (denied) return denied;
+    const denied = await authorizeAdminRequest(request);
+    if (denied) return denied;
+
+    let uploadedKeys: string[] = [];
     try {
         const formData = await request.formData();
-
-        const file = formData.get('file') as File | null;
-        const slug = formData.get('slug') as string | null;
-        const type = formData.get('type') as 'cover' | 'photo' | null;
-
-        if (!(file instanceof File) || !slug || (type !== 'cover' && type !== 'photo')) {
-            return NextResponse.json(
-                { error: 'File, slug and type are required' },
-                { status: 400 },
-            );
+        const file = formData.get('file');
+        const type = formData.get('type');
+        if (!(file instanceof File) || (type !== 'cover' && type !== 'photo')) {
+            return NextResponse.json({ error: 'File and valid image type are required' }, { status: 400 });
+        }
+        if (file.size === 0 || file.size > MAX_FILE_BYTES) {
+            return NextResponse.json({ error: 'Image must be between 1 byte and 50 MB' }, { status: 413 });
         }
 
-        const bytes = await file.arrayBuffer();
-        const buffer = Buffer.from(bytes);
+        let galleryId: string | undefined;
+        let slug: string | undefined;
+        if (type === 'photo') {
+            const id = formData.get('galleryId');
+            if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+                return NextResponse.json({ error: 'A valid gallery ID is required' }, { status: 400 });
+            }
+            const gallery = await pool.query('SELECT id, slug FROM galleries WHERE id = $1', [id]);
+            if (gallery.rows.length === 0) {
+                return NextResponse.json({ error: 'Gallery not found' }, { status: 404 });
+            }
+            galleryId = id;
+            slug = gallery.rows[0].slug;
+            if (typeof slug !== 'string' || !slug.trim() || /[/\\]/.test(slug)) {
+                return NextResponse.json({ error: 'The gallery slug cannot contain slashes' }, { status: 400 });
+            }
+        } else {
+            const value = formData.get('slug');
+            if (typeof value !== 'string' || !value.trim() || /[/\\]/.test(value)) {
+                return NextResponse.json({ error: 'A valid gallery slug is required' }, { status: 400 });
+            }
+            slug = value.trim();
+        }
 
-        const fileId = crypto.randomUUID();
-        const put = (key: string, body: Buffer, contentType: string) => r2.send(
-            new PutObjectCommand({
-                Bucket: process.env.R2_BUCKET_NAME!,
-                Key: key,
-                Body: body,
-                ContentType: contentType,
-                CacheControl: PHOTO_CACHE_CONTROL,
-            }),
-        );
+        // The source is used only while generating WebP versions; it is never uploaded.
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const fileId = randomUUID();
+        const put = (key: string, body: Buffer) => r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME!,
+            Key: key,
+            Body: body,
+            ContentType: 'image/webp',
+            CacheControl: PHOTO_CACHE_CONTROL,
+        }));
 
         if (type === 'cover') {
-            const cover = await sharp(buffer)
+            const cover = await sharp(buffer, { limitInputPixels: 100_000_000 })
                 .rotate()
                 .resize(1200, 1200, { fit: 'cover', withoutEnlargement: true })
                 .webp({ quality: 82 })
                 .toBuffer();
             const key = `covers/${slug}/${fileId}.webp`;
-            await put(key, cover, 'image/webp');
+            uploadedKeys = [key];
+            await put(key, cover);
             return NextResponse.json({ success: true, key });
         }
 
         const variants = await createPhotoVariants(buffer);
-        // Retain the exact uploaded file separately from the public web versions.
-        const key = `galleries/${slug}/${fileId}/original`;
-        const { previewKey, displayKey } = getPhotoVariantKeys(key);
+        const { previewKey, displayKey } = getPhotoVariantKeys(slug!, fileId);
+        uploadedKeys = [previewKey, displayKey];
         const uploads = await Promise.allSettled([
-            put(key, buffer, file.type || 'application/octet-stream'),
-            put(previewKey, variants.preview, 'image/webp'),
-            put(displayKey, variants.display, 'image/webp'),
+            put(previewKey, variants.preview),
+            put(displayKey, variants.display),
         ]);
         if (uploads.some((upload) => upload.status === 'rejected')) {
-            // All requests have settled, so cleanup cannot race a late upload.
+            throw new Error('Failed to upload both photo versions');
+        }
+
+        // Publish both keys together; a database failure triggers R2 cleanup below.
+        const result = await pool.query(`
+            INSERT INTO photos (gallery_id, preview_key, display_key, width, height, sort_order)
+            VALUES ($1, $2, $3, $4, $5,
+                (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM photos WHERE gallery_id = $1))
+            RETURNING *
+        `, [galleryId, previewKey, displayKey, variants.width, variants.height]);
+        return NextResponse.json({ success: true, photo: result.rows[0] }, { status: 201 });
+    } catch (error) {
+        if (uploadedKeys.length > 0) {
             try {
-                await r2.send(new DeleteObjectsCommand({
-                    Bucket: process.env.R2_BUCKET_NAME!,
-                    Delete: { Objects: [key, previewKey, displayKey].map((Key) => ({ Key })) },
-                }));
+                await deleteR2Keys(uploadedKeys);
             } catch (cleanupError) {
                 console.error('Failed to clean up incomplete photo upload:', cleanupError);
             }
-            throw new Error('Failed to upload all photo versions');
         }
-
-        // The photo is saved to the database only after all three uploads succeed.
-        return NextResponse.json({
-            success: true,
-            key,
-            previewKey,
-            displayKey,
-            width: variants.width,
-            height: variants.height,
-        });
-    } catch (error) {
         console.error('POST /api/upload error:', error);
-
-        return NextResponse.json(
-            { error: 'Failed to upload file' },
-            { status: 500 },
-        );
+        return NextResponse.json({ error: 'Failed to upload image. Check the file and try again.' }, { status: 500 });
     }
 }

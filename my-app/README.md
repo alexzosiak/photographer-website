@@ -59,37 +59,60 @@ is missing or sending fails, the form keeps the entered details and displays
 an error. For an end-to-end check, submit a test enquiry and check the receiving
 inbox and spam folder.
 
-## Gallery photo versions
+## Albums and photo storage
 
-Requires Node.js 24+ for the maintenance script and photo tests.
-New uploads retain the exact source file in R2 and generate proportional WebP
-versions: an 800px preview (quality 82) and a 2400px display image (quality 85),
-measured by the longest edge. EXIF rotation is applied; photos are never enlarged.
-The gallery and admin grid use previews; the viewer loads the display version.
-New covers use 1200px square WebP at quality 82.
+The database has only two application tables: `galleries` and `photos`.
+There are no tags, categories, or gallery filters.
 
-Before using the new upload flow on an existing database, run:
+The initial migration is
+`src/database/migration/001_create_gallery_tables.sql`.
+Run its SQL in the Neon SQL editor (or with your PostgreSQL client) to create
+the tables and photo ordering index. It uses `CREATE ... IF NOT EXISTS`, contains
+no DROP/DELETE/TRUNCATE statements, and preserves existing records on reruns.
+It is not executed automatically by the app or build.
 
-```bash
-npm run photos:optimize
-npm run photos:optimize -- --apply
-```
+This migration describes the current two-version photo schema. `IF NOT EXISTS`
+does not upgrade an older table definition; future schema changes should use
+new numbered migrations. The destructive reset file and npm command have been
+removed. Existing R2 files are not changed by this migration.
 
-The first command only counts photos needing processing. `--apply` runs the
-idempotent `002_photo_variants.sql` migration and creates versions for existing
-photos using server credentials from `.env.local`. It preserves the existing
-source objects, processes one photo at a time, and publishes each pair of new
-keys/dimensions only after both files are uploaded. Rerunning skips completed
-photos and retries incomplete ones. Legacy photos fall back to their source
-until processed. Previous uploads retain their existing stored WebP source;
-the original camera file cannot be recovered from that source.
+Requires Node.js 24+ for scripts and tests.
 
-Generated objects use `Cache-Control: public, max-age=31536000, immutable`.
-For production CDN caching, attach an R2 custom domain and configure
-`R2_PUBLIC_URL` accordingly; this script does not change domain settings.
-Deleting a photo or gallery also deletes its stored web versions and source.
+Each new album photo creates exactly two proportional WebP files in R2:
 
-Run the image-processing and gallery-layout checks with `npm run test:photos`.
+- `galleries/<slug>/preview/<photo-id>.webp`: longest edge up to 800px, quality 82.
+- `galleries/<slug>/display/<photo-id>.webp`: longest edge up to 2600px, quality 85.
+
+The saved gallery slug determines the folder name. Unique photo filenames prevent
+uploads from overwriting one another. Existing saved keys keep working if a slug
+is edited; newly uploaded files use the new slug.
+
+For existing photos, `npm run photos:organize` previews how many need new paths.
+`npm run photos:organize -- --apply` copies each pair to the current gallery slug,
+verifies both copies, updates the saved keys, then removes the old copies.
+It only processes photos referenced by the database; it never resets tables.
+
+Both versions are made directly from the uploaded source. The original is
+never stored in R2 or SQL. EXIF rotation is applied; small photos are never
+enlarged. Input images are limited to 50 MB and 100 megapixels. The admin
+and public grids use previews; the lightbox and adjacent-image preloads
+use display versions. Store camera originals separately if needed.
+
+`POST /api/upload` with `type=photo`, `galleryId`, and `file` creates both
+versions and saves the photo record in one request. It attempts to remove
+both files if an upload or database insert fails. Covers remain separate
+1200px square WebP images, uploaded with `type=cover` and `slug`.
+
+Photo records contain `preview_key`, `display_key`, dimensions, and sort order;
+there is no original `key` column. Deleting a photo or album removes the
+referenced files from R2. Stored objects use
+`Cache-Control: public, max-age=31536000, immutable`.
+
+Configure `R2_PUBLIC_URL` (or `NEXT_PUBLIC_R2_PUBLIC_URL`) for public image
+access. Use an R2 custom domain and suitable CDN configuration in production.
+
+Run `npm run test:photos` for image processing, upload failure/cleanup, photo
+and album deletion, and gallery layout checks.
 
 ## Admin authentication
 
