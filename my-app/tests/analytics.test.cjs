@@ -68,7 +68,8 @@ test('all reports use the documented Visits API, private auth, production filter
         assert.equal(url.searchParams.get('projectId'), 'prj_example');
         assert.equal(url.searchParams.get('teamId'), 'team_example');
         assert.equal(url.searchParams.get('since'), '2026-11-29T00:00:00.000Z');
-        assert.equal(url.searchParams.get('until'), '2026-12-05T12:00:00.000Z');
+        assert.equal(url.searchParams.get('until'), url.pathname.endsWith('/count')
+            ? '2026-12-06T00:00:00.000Z' : '2026-12-05T12:00:00.000Z');
         if (url.pathname.endsWith('/aggregate')) assert.match(url.searchParams.get('filter'), /environment eq 'production'/);
         assert.match(url.searchParams.get('filter'), /not startswith\(requestPath, '\/admin'\)/);
         assert.match(url.searchParams.get('filter'), /not startswith\(requestPath, '\/api'\)/);
@@ -90,6 +91,39 @@ test('period totals preserve Vercel uniques rather than summing daily visitors; 
     assert.deepEqual(result.daily.data[0], { date: '2026-11-29', pageviews: 0, visitors: 0 });
     assert.equal(result.daily.data.reduce((sum, day) => sum + day.visitors, 0), 84);
     assert.equal(result.totals.data.visitors, 70);
+});
+
+test('today is included when the Counts API floors its until parameter to UTC midnight', async t => {
+    const visit = new Date('2026-12-05T10:30:00Z');
+    t.mock.method(global, 'fetch', input => {
+        const url = new URL(input);
+        if (url.pathname.endsWith('/count')) {
+            const end = new Date(url.searchParams.get('until'));
+            end.setUTCHours(0, 0, 0, 0);
+            const included = visit >= new Date(url.searchParams.get('since')) && visit < end;
+            return response({ pageviews: included ? 1 : 0, visitors: included ? 1 : 0 });
+        }
+        if (url.searchParams.get('by') === 'day') return response([
+            { timestamp: '2026-12-05T00:00:00Z', pageviews: 1, visitors: 1 },
+        ]);
+        return response([]);
+    });
+    for (const period of ['7', '14', '30']) {
+        const result = await analytics.getVercelAnalytics(period, now);
+        assert.deepEqual(result.totals.data, { pageviews: 1, visitors: 1 });
+        assert.equal(result.daily.data.at(-1).pageviews, 1);
+    }
+});
+
+test('the count window includes the final day when crossing into a new year', async t => {
+    const countEnds = [];
+    t.mock.method(global, 'fetch', input => {
+        const url = new URL(input);
+        if (url.pathname.endsWith('/count')) countEnds.push(url.searchParams.get('until'));
+        return normal(input);
+    });
+    await analytics.getVercelAnalytics('7', new Date('2026-12-31T23:59:59Z'));
+    assert.deepEqual(countEnds, ['2027-01-01T00:00:00.000Z']);
 });
 
 test('personal projects omit teamId, and periods are restricted to the Hobby reporting window', async t => {

@@ -78,13 +78,18 @@ export async function getVercelAnalytics(period: unknown, now = new Date()): Pro
     start.setUTCDate(start.getUTCDate() - days + 1);
     const since = start.toISOString();
     const until = new Date(Math.floor(now.getTime() / 300_000) * 300_000).toISOString();
+    // The Counts API floors `until` to UTC midnight (unlike daily aggregates).
+    // Its upper bound must be the next midnight to include today's visitors.
+    const countEnd = new Date(now);
+    countEnd.setUTCHours(0, 0, 0, 0);
+    countEnd.setUTCDate(countEnd.getUTCDate() + 1);
 
     async function query(kind: 'count' | 'aggregate', by?: string): Promise<unknown> {
         const url = new URL(`https://api.vercel.com/v1/query/web-analytics/visits/${kind}`);
         url.searchParams.set('projectId', projectId!);
         if (teamId) url.searchParams.set('teamId', teamId);
         url.searchParams.set('since', since);
-        url.searchParams.set('until', until);
+        url.searchParams.set('until', kind === 'count' ? countEnd.toISOString() : until);
         // Exclude admin/API traffic, including any collected before this integration.
         const publicPages = "not startswith(requestPath, '/admin') and not startswith(requestPath, '/api')";
         url.searchParams.set('filter', kind === 'count' ? publicPages : `environment eq 'production' and ${publicPages}`);

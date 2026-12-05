@@ -220,7 +220,9 @@ The page reports visitors, views, views per visitor, daily traffic, top pages,
 framework routes, sources, countries, devices, browsers, and operating systems.
 Periods are limited to 7, 14, and 30 days, including today. Daily bins use UTC.
 Period visitors come from the API count endpoint rather than adding daily
-unique visitors. Requests are cached in five-minute buckets. Missing credentials
+unique visitors. Count requests use the following UTC midnight as the upper
+bound because Vercel floors that endpoint’s end date to midnight; this keeps
+today’s visits in the totals. Requests are cached in five-minute buckets. Missing credentials
 show setup instructions; permission failures, rate limits, unavailable reports,
 and empty data have separate states. Successfully loaded reports can be exported
 as CSV; text values are neutralized against spreadsheet formula injection.
