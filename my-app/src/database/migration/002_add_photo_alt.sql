@@ -1,0 +1,7 @@
+BEGIN;
+
+ALTER TABLE photos
+    ADD COLUMN IF NOT EXISTS alt TEXT NOT NULL DEFAULT ''
+    CHECK (char_length(alt) <= 1000);
+
+COMMIT;

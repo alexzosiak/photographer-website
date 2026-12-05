@@ -110,8 +110,10 @@ test('API guard requires a valid session and rejects cross-origin mutations', as
 
 const protectedRoutes = [
     ['upload/route.ts', 'POST'], ['galleries/route.ts', 'POST'], ['galleries/[slug]/route.ts', 'DELETE'],
-    ['photos/[id]/route.ts', 'DELETE'], ['photos/reorder/route.ts', 'PATCH'],
+    ['photos/[id]/route.ts', 'DELETE'], ['photos/[id]/route.ts', 'PATCH'], ['photos/reorder/route.ts', 'PATCH'],
     ['admin/galleries/[id]/route.ts', 'GET'], ['admin/galleries/[id]/route.ts', 'PATCH'],
+    ['admin/testimonials/route.ts', 'POST'], ['admin/testimonials/[id]/route.ts', 'PATCH'], ['admin/testimonials/[id]/route.ts', 'DELETE'],
+    ['admin/intro/route.ts', 'POST'], ['admin/intro/route.ts', 'PATCH'], ['admin/intro/[id]/route.ts', 'DELETE'],
     ['admin/galleries/[id]/route.ts', 'DELETE'], ['test-r2/route.ts', 'GET'],
 ];
 for (const [file, method] of protectedRoutes) {

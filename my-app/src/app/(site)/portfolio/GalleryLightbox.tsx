@@ -9,7 +9,7 @@ import styles from './GalleryLightbox.module.scss';
 import { getJustifiedLayout } from './justified-layout';
 
 type Props = {
-    photos: Pick<GalleryPhoto, 'id' | 'preview_key' | 'display_key' | 'width' | 'height'>[];
+    photos: Pick<GalleryPhoto, 'id' | 'alt' | 'preview_key' | 'display_key' | 'width' | 'height'>[];
     title: string;
     publicUrl: string;
 };
@@ -119,7 +119,7 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                         >
                             <LoadingImage
                                 src={imageUrl(photo.preview_key)}
-                                alt={`${title} — photo ${index + 1}`}
+                                alt={photo.alt || `${title} — photo ${index + 1}`}
                                 loading="lazy"
                                 decoding="async"
                                 width={photo.width}
@@ -196,7 +196,7 @@ export default function GalleryLightbox({ photos, title, publicUrl }: Props) {
                         )}
                         <LightboxPhoto
                             src={imageUrl(activePhoto.display_key)}
-                            alt={`${title} — photo ${activeIndex! + 1}`}
+                            alt={activePhoto.alt || `${title} — photo ${activeIndex! + 1}`}
                             size={activeSize || undefined}
                             direction={slideDirection}
                             onTransitionChange={handleTransitionChange}

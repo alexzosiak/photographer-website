@@ -61,7 +61,7 @@ inbox and spam folder.
 
 ## Albums and photo storage
 
-The database has only two application tables: `galleries` and `photos`.
+Albums use `galleries` and `photos`; home page Intro photos use `intro`.
 There are no tags, categories, or gallery filters.
 
 The initial migration is
@@ -77,6 +77,14 @@ new numbered migrations. The destructive reset file and npm command have been
 removed. Existing R2 files are not changed by this migration.
 
 Requires Node.js 24+ for scripts and tests.
+
+Apply `src/database/migration/002_add_photo_alt.sql` after the initial migration
+to add the optional photo descriptions. It adds `photos.alt` with an empty
+default and preserves all existing records. In the album editor, use each
+photo's **Alt text** field and the shared **Save changes** button. Descriptions are used on
+both the public grid and lightbox images; empty descriptions use the album
+title and photo number. `PATCH /api/photos/<id>` accepts `{ "alt": "..." }`,
+requires admin authentication, and limits text to 1000 characters.
 
 Each new album photo creates exactly two proportional WebP files in R2:
 
@@ -113,6 +121,121 @@ access. Use an R2 custom domain and suitable CDN configuration in production.
 
 Run `npm run test:photos` for image processing, upload failure/cleanup, photo
 and album deletion, and gallery layout checks.
+
+## Intro photos
+
+Apply `src/database/migration/003_create_intro.sql` with your PostgreSQL client
+(or Neon SQL editor) before running the updated home page or `/admin/intro`.
+Like the other migrations, it is not run automatically. It creates a separate
+`intro` table and preserves album records and files.
+
+Use **Manage Intro** on the dashboard to upload up to 12 images, delete them,
+and arrange them by dragging or using the arrow buttons. **Save changes**
+publishes the order and alt text. Uploads and deletions take effect immediately. The home
+page reads the saved order on every request and keeps the existing Intro grid.
+An empty table produces no photo tiles, rather than repeated sample photos.
+
+The complete `003_create_intro.sql` migration includes `intro.alt`. Rerunning
+it on the earlier Intro schema adds this field while preserving existing photos.
+Each photo has one editable
+**Alt text** field containing its saved value; **Save changes** saves all alt
+texts and ordering together. Text is limited to 1000 characters and repeated
+whitespace is collapsed on save. Empty alt text is allowed. The public Intro
+images use the saved text as their HTML `alt` attribute.
+
+Each upload stores exactly one `intro/<photo-id>.webp` object in R2 at quality
+85, with a longest edge of up to 2600 px. Proportions and EXIF rotation are
+preserved; small images are not enlarged. There are no original or preview
+objects. Limits are 50 MB and 100 megapixels per input image. Deleting a photo
+removes its stored WebP as well as its database row. Intro uses the same R2
+credentials, bucket, and public URL as albums.
+
+The 12 positions are constrained in the database; a shared transaction lock
+serializes uploads, ordering, and deletion. Reordering checks the complete
+photo set so a stale tab cannot silently overwrite a different set. All three
+mutation endpoints require admin authentication and same-origin requests:
+`POST /api/admin/intro` (multipart `file`), `PATCH /api/admin/intro`
+(`{ "photos": [{ "id": "photo-id", "alt": "Description" }] }`; the legacy
+`ids` list still supports order-only saves), and `DELETE /api/admin/intro/<id>`.
+
+Run `npm run test:intro` for Intro image processing, upload cleanup, limits,
+ordering, and deletion. Authentication checks are included in `npm run test:auth`.
+
+## Testimonials
+
+`src/database/migration/004_create_testimonials.sql` creates the independent
+`testimonials` table. Apply it with your PostgreSQL client before using the
+updated home page or `/admin/testimonials`. It preserves existing data and
+is safe to rerun.
+
+The Testimonials section in the admin sidebar provides one form for creation
+and editing, with four required fields: name, review text, photo, and location.
+Editing can keep the existing photo or upload a replacement. Saving publishes
+the review to the existing home page slider; deleting removes the record and
+its photo. Newest reviews appear first. No sample testimonials are displayed
+when the table is empty.
+
+Names and locations allow up to 200 characters, review text up to 10,000.
+Photos are limited to 50 MB and 100 megapixels. Each is auto-oriented and saved
+as one proportional WebP up to 2600 px at quality 85 under
+`testimonials/<unique-id>.webp`. Originals are never stored. Replacement files
+are uploaded and the row committed before the previous file is removed;
+failed saves attempt to clean up the new upload.
+
+All endpoints require an admin session and same-origin requests:
+`POST /api/admin/testimonials` and `PATCH /api/admin/testimonials/<id>` accept
+multipart fields `name`, `text`, `location`, and `image` (the image is optional
+on update). `DELETE /api/admin/testimonials/<id>` removes a review.
+
+Run `npm run test:testimonials` for validation, photo processing, creation,
+editing, replacement cleanup, and deletion, and `npm run test:auth` for access
+and origin checks.
+
+## Website analytics
+
+The public site layout includes `@vercel/analytics/next` only when
+`VERCEL_ENV=production`. The collector rejects admin/API routes and strips URL
+query strings and fragments. No custom events, paid add-ons, or Speed Insights
+are enabled. In the Vercel project, enable **Analytics** and redeploy to begin
+collecting page views. Existing visits are not backfilled.
+
+The authenticated `/admin/analytics` page reads the official Web Analytics
+Visits API entirely on the server. Add these server-only settings to
+`.env.local` and Vercel project environment variables, then restart locally
+and redeploy:
+
+```dotenv
+VERCEL_TOKEN=
+VERCEL_PROJECT_ID=
+VERCEL_TEAM_ID=
+```
+
+Create the token at https://vercel.com/account/tokens with access to the project
+owner/team. Find Project ID in **Project → Settings → General**. If the project
+belongs to a team, find Team ID in **Team → Settings → General**; otherwise
+leave `VERCEL_TEAM_ID` empty. Never use `NEXT_PUBLIC_` for these settings and
+never commit the token. This repository ignores `.env.local`.
+
+The page reports visitors, views, views per visitor, daily traffic, top pages,
+framework routes, sources, countries, devices, browsers, and operating systems.
+Periods are limited to 7, 14, and 30 days, including today. Daily bins use UTC.
+Period visitors come from the API count endpoint rather than adding daily
+unique visitors. Requests are cached in five-minute buckets. Missing credentials
+show setup instructions; permission failures, rate limits, unavailable reports,
+and empty data have separate states. Successfully loaded reports can be exported
+as CSV; text values are neutralized against spreadsheet formula injection.
+
+The free Hobby plan currently includes 50,000 collected events per month across
+the team and a one-month reporting window. These are Vercel's plan allowances,
+not a usage meter implemented by the app. No billing settings are modified.
+
+Official references:
+- https://vercel.com/docs/analytics/quickstart
+- https://vercel.com/docs/analytics/web-analytics-api
+- https://vercel.com/docs/analytics/limits-and-pricing
+
+Run `npm run test:analytics` for API requests, date ranges, partial failures,
+missing credentials, visitor totals, page-view filtering, and CSV escaping.
 
 ## Admin authentication
 

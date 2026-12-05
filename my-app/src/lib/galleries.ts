@@ -17,6 +17,7 @@ export type GalleryDetails = {
 
 export type GalleryPhoto = {
     id: string;
+    alt: string;
     sort_order: number;
     preview_key: string;
     display_key: string;

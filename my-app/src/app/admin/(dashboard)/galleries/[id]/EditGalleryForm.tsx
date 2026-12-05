@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import styles from './page.module.scss';
+import type { Photo } from './SortablePhotos';
 
 type Gallery = {
     id: string;
@@ -13,9 +14,12 @@ type Gallery = {
 
 type Props = {
     gallery: Gallery;
+    photos: Photo[];
+    isSaving: boolean;
+    onSavingChange: (saving: boolean) => void;
 };
 
-export default function EditGalleryForm({ gallery }: Props) {
+export default function EditGalleryForm({ gallery, photos, isSaving, onSavingChange: setIsSaving }: Props) {
     const router = useRouter();
 
     const [title, setTitle] = useState(gallery.title);
@@ -23,7 +27,6 @@ export default function EditGalleryForm({ gallery }: Props) {
     const [coverKey, setCoverKey] = useState(gallery.cover_key || '');
     const [coverFile, setCoverFile] = useState<File | null>(null);
 
-    const [isSaving, setIsSaving] = useState(false);
     const [isPhotoUploading, setIsPhotoUploading] = useState(false);
 
     useEffect(() => {
@@ -47,62 +50,66 @@ export default function EditGalleryForm({ gallery }: Props) {
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
+        if (isSaving || isPhotoUploading) return;
         setIsSaving(true);
 
-        let nextCoverKey = coverKey;
+        try {
+            let nextCoverKey = coverKey;
 
-        if (coverFile) {
-            const currentSlug = slug.trim();
+            if (coverFile) {
+                const currentSlug = slug.trim();
 
-            if (!currentSlug) {
-                alert('Enter a slug before saving the gallery');
-                setIsSaving(false);
-                return;
+                if (!currentSlug) {
+                    alert('Enter a slug before saving the gallery');
+                    return;
+                }
+
+                const formData = new FormData();
+
+                formData.append('file', coverFile);
+                formData.append('slug', currentSlug);
+                formData.append('type', 'cover');
+
+                const uploadRes = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const uploadData = await uploadRes.json();
+
+                if (!uploadRes.ok) {
+                    alert('Cover upload failed');
+                    return;
+                }
+
+                nextCoverKey = uploadData.key;
+                setCoverKey(uploadData.key);
             }
 
-            const formData = new FormData();
-
-            formData.append('file', coverFile);
-            formData.append('slug', currentSlug);
-            formData.append('type', 'cover');
-
-            const uploadRes = await fetch('/api/upload', {
-                method: 'POST',
-                body: formData,
+            const res = await fetch(`/api/admin/galleries/${gallery.id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    title,
+                    slug,
+                    coverKey: nextCoverKey,
+                    photos: photos.map((photo, index) => ({ id: photo.id, alt: photo.alt, sortOrder: index + 1 })),
+                }),
             });
 
-            const uploadData = await uploadRes.json();
-
-            if (!uploadRes.ok) {
-                alert('Cover upload failed');
-                setIsSaving(false);
+            if (!res.ok) {
+                alert('Failed to update gallery');
                 return;
             }
 
-            nextCoverKey = uploadData.key;
-            setCoverKey(uploadData.key);
+            router.refresh();
+        } catch {
+            alert('Unable to connect. Please try again.');
+        } finally {
+            setIsSaving(false);
         }
-
-        const res = await fetch(`/api/admin/galleries/${gallery.id}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                title,
-                slug,
-                coverKey: nextCoverKey,
-            }),
-        });
-
-        setIsSaving(false);
-
-        if (!res.ok) {
-            alert('Failed to update gallery');
-            return;
-        }
-
-        router.refresh();
     }
 
     return (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import styles from './page.module.scss';
 
 type Props = {
     galleryId: string;
@@ -30,7 +31,7 @@ export default function DeleteGalleryButton({ galleryId }: Props) {
     }
 
     return (
-        <button type="button" onClick={handleDelete}>
+        <button className={styles.dangerButton} type="button" onClick={handleDelete}>
             Delete gallery
         </button>
     );

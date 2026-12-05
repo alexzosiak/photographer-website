@@ -26,9 +26,17 @@ export async function PATCH(request: Request, { params }: Context) {
     let client;
     try {
         const { id } = await params;
-        const { title, slug, coverKey } = await request.json();
+        const { title, slug, coverKey, photos } = await request.json();
         if (typeof title !== 'string' || !title.trim() || typeof slug !== 'string' || !slug.trim()) {
             return NextResponse.json({ error: 'Title and slug are required' }, { status: 400 });
+        }
+        if (photos !== undefined && (!Array.isArray(photos) || photos.some((photo) =>
+            !photo || typeof photo.id !== 'string' ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(photo.id) ||
+            typeof photo.alt !== 'string' || photo.alt.length > 1000 ||
+            !Number.isSafeInteger(photo.sortOrder) || photo.sortOrder < 1,
+        ) || new Set(photos.map((photo) => photo.id)).size !== photos.length)) {
+            return NextResponse.json({ error: 'Invalid photo changes' }, { status: 400 });
         }
         const nextCoverKey = coverKey || null;
         client = await pool.connect();
@@ -43,6 +51,20 @@ export async function PATCH(request: Request, { params }: Context) {
             UPDATE galleries SET title = $1, slug = $2, cover_key = $3, updated_at = NOW()
             WHERE id = $4 RETURNING *
         `, [title.trim(), slug.trim(), nextCoverKey, id]);
+        if (photos !== undefined) {
+            const updated = await client.query(`
+                UPDATE photos AS photo
+                SET alt = changes.alt, sort_order = changes."sortOrder"
+                FROM jsonb_to_recordset($1::jsonb) AS changes(id uuid, alt text, "sortOrder" integer)
+                WHERE photo.id = changes.id AND photo.gallery_id = $2
+                RETURNING photo.id
+            `, [JSON.stringify(photos.map((photo: { id: string; alt: string; sortOrder: number }) =>
+                ({ ...photo, alt: photo.alt.replace(/\s+/gu, ' ').trim() }))), id]);
+            if (updated.rowCount !== photos.length) {
+                await client.query('ROLLBACK');
+                return NextResponse.json({ error: 'Some photos no longer belong to this gallery. Refresh and try again.' }, { status: 409 });
+            }
+        }
         await client.query('COMMIT');
         if (previousCoverKey && previousCoverKey !== nextCoverKey) {
             try {

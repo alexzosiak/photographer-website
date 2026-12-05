@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import UploadPhotoForm from './UploadPhotoForm';
 import DeleteGalleryButton from './DeleteGalleryButton';
-import EditGalleryForm from './EditGalleryForm';
-import SortablePhotos from './SortablePhotos';
+import GalleryEditor from './GalleryEditor';
 import { notFound } from 'next/navigation';
 import { getGalleryById } from '@/lib/galleries';
 import styles from './page.module.scss';
@@ -37,21 +36,20 @@ export default async function AdminGalleryEditPage({
                 </div>
             </div>
 
-            <EditGalleryForm gallery={gallery} />
-            <UploadPhotoForm galleryId={gallery.id} />
-            <DeleteGalleryButton galleryId={gallery.id} />
-
-            <div className={styles.photosHeader}>
-                <h3>Photos</h3>
-                <span>{photos.length} items</span>
-            </div>
-
-            <SortablePhotos
+            <GalleryEditor
                 key={gallery.id}
+                gallery={gallery}
                 photos={photos}
-                title={gallery.title}
                 publicUrl={process.env.R2_PUBLIC_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_URL || ''}
-            />
+            >
+                <UploadPhotoForm galleryId={gallery.id} />
+                <DeleteGalleryButton galleryId={gallery.id} />
+
+                <div className={styles.photosHeader}>
+                    <h3>Photos</h3>
+                    <span>{photos.length} items</span>
+                </div>
+            </GalleryEditor>
         </section>
     );
 }

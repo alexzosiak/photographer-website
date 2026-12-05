@@ -1,0 +1,32 @@
+@use '../admin-ui' as ui;
+
+.page { @include ui.page; }
+.backLink { @include ui.back-link; }
+.heading { margin-bottom: 30px; h1 { @include ui.title; margin: 10px 0 14px; span { color: #8d9d65; } } > p:last-child { max-width: 600px; font-size: 12px; line-height: 1.8; color: var(--muted); } }
+.eyebrow { font-size: 9px; font-weight: 500; letter-spacing: 1.6px; color: var(--muted); }
+.form { @include ui.panel; padding: 28px; scroll-margin-top: 20px; }
+.formHeading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--line); h2 { margin-top: 8px; font-size: 31px; font-weight: 400; } }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 28px; border: 0; min-width: 0; }
+.details { display: grid; gap: 20px; align-content: start; min-width: 0; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field { display: grid; gap: 10px; min-width: 0; font-size: 12px; input, textarea { @include ui.input; } textarea { resize: vertical; min-height: 180px; line-height: 1.7; } }
+.photoField { display: grid; gap: 10px; align-content: start; min-width: 0; font-size: 12px; input { width: 100%; } small { color: var(--muted); font-size: 10px; line-height: 1.6; } }
+.preview, .placeholder { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: #edf0e3; }
+.preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.placeholder { display: grid; align-content: center; justify-items: center; gap: 12px; border: 1px dashed #cbd4b9; color: #738161; span { font-size: 10px; } }
+.formFooter { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); > span { color: var(--muted); font-size: 10px; } }
+.primaryButton { @include ui.button; }
+.cancel { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
+.status { margin: 20px 0; font-size: 12px; color: #526e3e; }
+.error { margin: 20px 0; font-size: 12px; color: #a12b24; }
+.listHeading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 32px 0 20px; h2 { font-size: 30px; font-weight: 400; } span { font-size: 11px; color: var(--muted); white-space: nowrap; } }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.card { @include ui.panel; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.cardImage { height: auto; aspect-ratio: 4 / 3; overflow: hidden; }
+.image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cardContent { flex: 1; padding: 22px; > svg { color: #9baa80; } blockquote { margin: 12px 0 22px; font-family: var(--font-cormorant), Georgia, serif; font-size: 21px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } h3 { font-size: 26px; font-weight: 400; overflow-wrap: anywhere; } }
+.location { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; svg { flex-shrink: 0; } }
+.cardActions { display: flex; gap: 12px; padding: 15px 22px; border-top: 1px solid var(--line); button { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font-size: 11px; cursor: pointer; } .delete { color: #9c5541; margin-left: auto; } }
+.empty { @include ui.panel; display: grid; justify-items: center; gap: 16px; padding: 50px 20px; text-align: center; color: var(--muted); h3 { font-size: 30px; font-weight: 400; color: var(--ink); } p { font-size: 12px; } }
+@media (max-width: 1050px) { .fields { grid-template-columns: minmax(0, 1fr); } .photoField { max-width: 300px; } }
+@media (max-width: 600px) { .form { padding: 20px; } .row { grid-template-columns: minmax(0, 1fr); } .formHeading, .formFooter { flex-wrap: wrap; } .listHeading { align-items: start; h2 { font-size: 27px; } } }

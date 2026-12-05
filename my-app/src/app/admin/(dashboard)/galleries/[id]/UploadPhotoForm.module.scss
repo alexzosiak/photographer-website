@@ -1,10 +1,12 @@
+@use '../../admin-ui' as ui;
+
 .upload {
   display: grid;
   gap: 16px;
   padding: 22px;
-  border: 1px solid #ded4cb;
-  border-radius: 8px;
-  background: #fbfaf8;
+  border: 1px dashed #cbd4b9;
+  border-radius: 12px;
+  background: #f0f3e7;
 }
 
 .title {
@@ -15,7 +17,7 @@
 
 .text {
   color: #6b6057;
-  font-size: 16px;
+  font-size: 12px;
 }
 
 .input {
@@ -50,7 +52,7 @@
   justify-content: space-between;
   gap: 12px;
   color: #4c443d;
-  font-size: 14px;
+  font-size: 11px;
 }
 
 .progressTrack {
@@ -64,12 +66,12 @@
 .progressBar {
   height: 100%;
   border-radius: inherit;
-  background: #27231f;
+  background: #657f51;
   transition: width 180ms ease;
 }
 
 .status {
   color: #8b7765;
-  font-size: 14px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }

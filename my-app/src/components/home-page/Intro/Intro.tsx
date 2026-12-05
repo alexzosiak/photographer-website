@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import image from './1.png';
+import { getIntroPhotos } from '@/lib/intro';
 import './intro.scss';
 
-const Intro = () => {
+const Intro = async () => {
+    const photos = await getIntroPhotos();
+    const publicUrl = (process.env.R2_PUBLIC_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_URL || '').replace(/\/$/, '');
     const imageSizes = `
         (min-width: 1088px) 250px,
         (min-width: 1024px) calc((100vw - 88px) / 4),
@@ -24,114 +26,18 @@ const Intro = () => {
             </p>
 
             <ul className="intro__list">
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
-                <li className="intro__list-item">
-                    <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes={imageSizes}
-                        className="intro__image"
-                    />
-                </li>
+                {photos.map((photo) => (
+                    <li key={photo.id} className="intro__list-item">
+                        <Image
+                            src={`${publicUrl}/${photo.image_key}`}
+                            alt={photo.alt}
+                            fill
+                            unoptimized
+                            sizes={imageSizes}
+                            className="intro__image"
+                        />
+                    </li>
+                ))}
             </ul>
 
             <Link href={'/portfolio'} className="intro__button">

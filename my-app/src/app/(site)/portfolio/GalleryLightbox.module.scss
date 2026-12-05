@@ -46,8 +46,7 @@
 }
 
 .lightbox {
-    --viewer-top: max(64px, calc(env(safe-area-inset-top) + 56px));
-    --viewer-bottom: max(12px, env(safe-area-inset-bottom));
+    --viewer-inset: max(64px, calc(env(safe-area-inset-top) + 56px), env(safe-area-inset-bottom));
     position: fixed;
     inset: 0;
     width: 100%;
@@ -55,7 +54,7 @@
     height: 100dvh;
     max-height: none;
     margin: 0;
-    padding: var(--viewer-top) 80px var(--viewer-bottom);
+    padding: var(--viewer-inset) 80px;
     border: 0;
     color: #1f2328;
     background: #fff;
@@ -99,7 +98,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(100%, var(--photo-width), calc((100dvh - var(--viewer-top) - var(--viewer-bottom)) * var(--photo-ratio)));
+    width: min(100%, var(--photo-width), calc((100dvh - 2 * var(--viewer-inset)) * var(--photo-ratio)));
     aspect-ratio: var(--photo-ratio);
 }
 

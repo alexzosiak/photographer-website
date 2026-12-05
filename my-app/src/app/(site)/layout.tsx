@@ -1,3 +1,4 @@
+import SiteAnalytics from '@/components/analytics/SiteAnalytics';
 import type { Metadata } from 'next';
 import AppFooter from '@/components/shared/app-footer/AppFooter';
 import AppHeader from '@/components/shared/app-header/AppHeader';
@@ -17,6 +18,7 @@ export default function RootLayout({
             <AppHeader />
             {children}
             <AppFooter />
+            {process.env.VERCEL_ENV === 'production' && <SiteAnalytics />}
         </>
     );
 }

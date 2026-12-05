@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
 import DeletePhotoButton from './DeletePhotoButton';
+import PhotoAltForm from './PhotoAltForm';
 import styles from './page.module.scss';
 
-type Photo = {
+export type Photo = {
     id: string;
+    alt: string;
     preview_key: string;
     sort_order: number;
 };
@@ -16,22 +17,19 @@ type Props = {
     photos: Photo[];
     title: string;
     publicUrl: string;
+    isSaving: boolean;
+    onChange: (photos: Photo[]) => void;
 };
 
-export default function SortablePhotos({ photos, title, publicUrl }: Props) {
-    const router = useRouter();
-
-    const [items, setItems] = useState(photos);
+export default function SortablePhotos({ photos: items, title, publicUrl, isSaving, onChange }: Props) {
     const [draggedId, setDraggedId] = useState<string | null>(null);
-    const [isSaving, setIsSaving] = useState(false);
-
-    useEffect(() => {
-        setItems(photos);
-        setDraggedId(null);
-    }, [photos]);
 
     function handleDragStart(photoId: string) {
         setDraggedId(photoId);
+    }
+
+    function handleAltChange(photoId: string, alt: string) {
+        onChange(items.map((photo) => photo.id === photoId ? { ...photo, alt } : photo));
     }
 
     function handleDragOver(event: React.DragEvent<HTMLDivElement>) {
@@ -50,38 +48,8 @@ export default function SortablePhotos({ photos, title, publicUrl }: Props) {
 
         updatedItems.splice(targetIndex, 0, draggedItem);
 
-        setItems(updatedItems);
+        onChange(updatedItems);
         setDraggedId(null);
-    }
-
-    async function saveOrder() {
-        if (isSaving) return;
-        setIsSaving(true);
-
-        try {
-            const res = await fetch('/api/photos/reorder', {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    photos: items.map((photo, index) => ({
-                        id: photo.id,
-                        sortOrder: index + 1,
-                    })),
-                }),
-            });
-
-            if (!res.ok) {
-                alert('Failed to save order');
-                return;
-            }
-            router.refresh();
-        } catch {
-            alert('Failed to save order');
-        } finally {
-            setIsSaving(false);
-        }
     }
 
     if (items.length === 0) {
@@ -91,10 +59,7 @@ export default function SortablePhotos({ photos, title, publicUrl }: Props) {
     return (
         <div>
             <div className={styles.photoTools}>
-                <p>Drag photos to rearrange them, then save the order.</p>
-                <button className={styles.saveButton} type="button" onClick={saveOrder} disabled={isSaving}>
-                    {isSaving ? 'Saving...' : 'Save order'}
-                </button>
+                <p>Edit alt text or drag photos to rearrange them, then click Save changes above.</p>
             </div>
 
             <div className={styles.photoGrid}>
@@ -103,24 +68,34 @@ export default function SortablePhotos({ photos, title, publicUrl }: Props) {
                         key={photo.id}
                         className={styles.photoCard}
                         data-dragging={draggedId === photo.id}
-                        draggable={!isSaving}
-                        onDragStart={() => handleDragStart(photo.id)}
-                        onDragEnd={() => setDraggedId(null)}
                         onDragOver={handleDragOver}
                         onDrop={() => handleDrop(photo.id)}
                     >
                         <DeletePhotoButton photoId={photo.id} />
 
-                        <LoadingImage
-                            wrapperClassName={styles.photoFrame}
-                            className={styles.photo}
-                            src={`${publicUrl.replace(/\/$/, '')}/${photo.preview_key.replace(/^\//, '')}`}
-                            alt={`${title} — photo ${index + 1}`}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                        />
+                        <div
+                            className={styles.photoDragHandle}
+                            draggable={!isSaving}
+                            onDragStart={() => handleDragStart(photo.id)}
+                            onDragEnd={() => setDraggedId(null)}
+                        >
+                            <LoadingImage
+                                wrapperClassName={styles.photoFrame}
+                                className={styles.photo}
+                                src={`${publicUrl.replace(/\/$/, '')}/${photo.preview_key.replace(/^\//, '')}`}
+                                alt={photo.alt || `${title} — photo ${index + 1}`}
+                                loading="lazy"
+                                decoding="async"
+                                draggable={false}
+                            />
+                        </div>
                         <span className={styles.photoNumber}>{index + 1}</span>
+                        <PhotoAltForm
+                            alt={photo.alt || ''}
+                            fallbackAlt={`${title} — photo ${index + 1}`}
+                            disabled={isSaving}
+                            onChange={(alt) => handleAltChange(photo.id, alt)}
+                        />
                     </div>
                 ))}
             </div>

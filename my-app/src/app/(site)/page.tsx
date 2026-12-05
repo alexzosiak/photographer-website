@@ -9,6 +9,8 @@ import Testimonials from '@/components/home-page/testimonials/Testimonials';
 import SectionDivider from '@/components/shared/devider/Devider';
 import styles from './home.module.scss';
 
+export const dynamic = 'force-dynamic';
+
 const title = 'Wedding Photographer in Ireland | Viktoria Mokina';
 const description = 'Natural, emotional wedding and family photography by Viktoria Mokina in Dublin, Wexford and across Ireland. Explore the portfolio and enquire about your date.';
 // Set SITE_URL to the public origin (e.g. https://your-domain.ie) once known.

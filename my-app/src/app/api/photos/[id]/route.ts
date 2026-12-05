@@ -4,6 +4,37 @@ import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { r2 } from '@/lib/r2';
 import { pool } from '@/lib/db';
 
+export async function PATCH(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const denied = await authorizeAdminRequest(request);
+    if (denied) return denied;
+
+    const body = await request.json().catch(() => null);
+    if (typeof body?.alt !== 'string' || body.alt.length > 1000) {
+        return NextResponse.json({ error: 'Alt text must be a string of up to 1000 characters' }, { status: 400 });
+    }
+    const { id } = await params;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return NextResponse.json({ error: 'Invalid photo ID' }, { status: 400 });
+    }
+
+    try {
+        const result = await pool.query(
+            'UPDATE photos SET alt = $1 WHERE id = $2 RETURNING id, alt',
+            [body.alt.replace(/\s+/gu, ' ').trim(), id],
+        );
+        if (result.rows.length === 0) {
+            return NextResponse.json({ error: 'Photo not found' }, { status: 404 });
+        }
+        return NextResponse.json({ photo: result.rows[0] });
+    } catch (error) {
+        console.error('PATCH photo error:', error);
+        return NextResponse.json({ error: 'Failed to save alt text' }, { status: 500 });
+    }
+}
+
 export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string }> },

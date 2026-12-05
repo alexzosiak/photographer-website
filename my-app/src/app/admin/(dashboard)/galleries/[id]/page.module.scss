@@ -1,22 +1,8 @@
-.page {
-  --ink: #17120f;
-  --muted: #756b63;
-  --paper: #fbfaf7;
-  --surface: #fffdf9;
-  --line: #e2ddd5;
+@use '../../admin-ui' as ui;
 
-  width: min(100%, 1100px);
-  margin: 0 auto;
-  padding: 56px 20px 96px;
-  color: var(--ink);
-}
+.page { @include ui.page; }
 
-.backLink {
-  display: inline-block;
-  margin-bottom: 14px;
-  color: var(--muted);
-  font-size: 16px;
-}
+.backLink { @include ui.back-link; }
 
 .header {
   margin-bottom: 24px;
@@ -24,12 +10,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.title {
-  margin-bottom: 16px;
-  font-size: clamp(38px, 6vw, 64px);
-  font-weight: 400;
-  line-height: 1;
-}
+.title { @include ui.title; margin-bottom: 12px; }
 
 .galleryTitle {
   margin-bottom: 6px;
@@ -39,7 +20,7 @@
 
 .slug {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 12px;
 }
 
 .settingsForm {
@@ -48,7 +29,7 @@
   margin-bottom: 18px;
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--paper);
 }
 
@@ -87,7 +68,7 @@
   display: grid;
   gap: 8px;
   color: #4c443d;
-  font-size: 15px;
+  font-size: 12px;
 }
 
 .input,
@@ -120,7 +101,7 @@
 
 .fieldset legend {
   color: #4c443d;
-  font-size: 15px;
+  font-size: 12px;
 }
 
 .tagControls {
@@ -170,7 +151,7 @@
   margin-top: 8px;
   max-width: 340px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -188,34 +169,7 @@
   padding: 9px;
 }
 
-.saveButton {
-  display: inline-flex;
-  min-width: 154px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 18px;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--surface);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
-}
-
-.saveButton:hover {
-  background: transparent;
-  color: var(--ink);
-}
-
-.saveButton:disabled {
-  cursor: wait;
-  opacity: 0.62;
-}
+.saveButton { @include ui.button; }
 
 .photosHeader {
   display: flex;
@@ -232,7 +186,7 @@
 
 .photosHeader span {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 12px;
 }
 
 .photoGrid {
@@ -252,7 +206,7 @@
 .photoTools p,
 .emptyPhotos {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -261,9 +215,39 @@
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
+}
+
+.photoDragHandle {
   cursor: grab;
+}
+
+.photoAltForm {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+}
+
+.photoAltInput {
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  cursor: text;
+}
+
+.photoAltInput:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .photoCard[data-dragging='true'] {
@@ -307,8 +291,20 @@
   display: block;
   padding-top: 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 11px;
   text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .coverField {
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+
+  .coverField > .fileInput {
+    grid-column: 1 / -1;
+  }
+
+  .formHeader { flex-wrap: wrap; }
 }
 
 @media (max-width: 640px) {
@@ -316,6 +312,7 @@
   .coverField {
     align-items: stretch;
     grid-template-columns: 1fr;
+    flex-direction: column;
   }
 
   .formGrid {
@@ -332,6 +329,22 @@
   }
 
   .photoGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   }
+}
+
+.dangerButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 0 14px;
+  border: 1px solid #e3cfc5;
+  border-radius: 7px;
+  background: transparent;
+  color: #9c5541;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  &:hover { background: #f8ebe5; }
 }

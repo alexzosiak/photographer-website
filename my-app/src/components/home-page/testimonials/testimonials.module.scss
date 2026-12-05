@@ -112,6 +112,8 @@
 }
 
 .quote p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-family: var(--font-cormorant), Georgia, serif;
     font-size: 1.2rem;
     font-style: italic;
@@ -129,12 +131,14 @@
 }
 
 .name {
+    overflow-wrap: anywhere;
     font-family: var(--font-cormorant), Georgia, serif;
     font-size: 1.5rem;
     line-height: 1.2;
 }
 
 .occasion {
+    overflow-wrap: anywhere;
     margin-top: 12px;
     font-size: 10px;
     line-height: 1.6;
