@@ -1,8 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useId, useRef, useState, type FormEvent } from 'react';
+import ResultModal from '../result-modal/ResultModal';
 import portrait from '@/test-img/1.png';
+import { contactSources } from '@/lib/contact-sources';
 import styles from './form.module.scss';
 
 const fields = [
@@ -13,6 +15,7 @@ const fields = [
     { name: 'location', label: 'Where’s the party?', type: 'text', placeholder: 'Venue or County in Ireland', maxLength: 200 },
     { name: 'message', label: 'Tell me more!', type: 'textarea', placeholder: 'Tell me about your plans, ideas, and what you would love me to capture.', maxLength: 5000, fullWidth: true },
     { name: 'instagram', label: 'Are you on Instagram? Let’s connect!', type: 'text', placeholder: '@yourhandle', maxLength: 100, fullWidth: true },
+    { name: 'source', label: 'How did you find me?', type: 'select', fullWidth: true },
 ] as const;
 
 type FieldName = (typeof fields)[number]['name'];
@@ -31,6 +34,8 @@ const Form = ({ initialMessage = '', minDate }: FormProps) => {
     const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
     const [submitError, setSubmitError] = useState('');
 
+    const closeResultModal = useCallback(() => setStatus('idle'), []);
+
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (submittingRef.current) return;
@@ -38,7 +43,7 @@ const Form = ({ initialMessage = '', minDate }: FormProps) => {
         const nextErrors: FieldErrors = {};
 
         for (const field of fields) {
-            const input = form.elements.namedItem(field.name) as HTMLInputElement | HTMLTextAreaElement;
+            const input = form.elements.namedItem(field.name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
             if ('required' in field && field.required && !input.value.trim()) {
                 nextErrors[field.name] = field.name === 'names' ? 'Please enter your name(s).' : 'Please enter your email address.';
             } else if (input.validity.typeMismatch) {
@@ -162,6 +167,13 @@ const Form = ({ initialMessage = '', minDate }: FormProps) => {
                                     </label>
                                     {field.type === 'textarea' ? (
                                         <textarea {...inputProps} rows={4} defaultValue={initialMessage} />
+                                    ) : field.type === 'select' ? (
+                                        <select {...inputProps} defaultValue="">
+                                            <option value="" disabled>Select an option</option>
+                                            {contactSources.map((source) => (
+                                                <option key={source} value={source}>{source}</option>
+                                            ))}
+                                        </select>
                                     ) : (
                                         <input
                                             {...inputProps}
@@ -180,12 +192,13 @@ const Form = ({ initialMessage = '', minDate }: FormProps) => {
                         </button>
                         <div className={styles.form__status} role="status" aria-atomic="true">
                             {status === 'sending' && <p>Sending your message…</p>}
-                            {status === 'success' && <p>Thank you! Your enquiry has been sent. I will get back to you within 24 hours.</p>}
                         </div>
-                        {status === 'error' && <p className={styles.form__sendError} role="alert">{submitError}</p>}
                     </form>
                 </div>
             </div>
+            {(status === 'success' || status === 'error') && (
+                <ResultModal status={status} errorMessage={submitError} onClose={closeResultModal} />
+            )}
         </section>
     );
 };

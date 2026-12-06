@@ -11,7 +11,8 @@
     "test:testimonials": "node --test tests/testimonials.test.cjs",
     "test:intro": "node --test tests/intro.test.cjs",
     "test:analytics": "node --test tests/analytics.test.cjs",
-    "test:auth": "node --test tests/admin-auth.test.cjs"
+    "test:auth": "node --test tests/admin-auth.test.cjs",
+    "test:contact": "node --test tests/contact.test.cjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1034.0",

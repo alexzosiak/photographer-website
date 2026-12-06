@@ -1,0 +1,129 @@
+@use '../../../scss/variable.scss' as *;
+
+.dialog {
+    position: fixed;
+    inset: 0;
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: 0 24px 80px rgb(31 35 40 / 16%);
+
+    &::backdrop {
+        background: rgb(31 35 40 / 40%);
+    }
+}
+
+.notice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 52px clamp(24px, 6vw, 52px) 28px;
+    border: 1px solid var(--status-border);
+    border-top: 2px solid var(--status-color);
+    background: var(--notice-background);
+    color: $accent-color-dark;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    p + p {
+        margin-top: 10px;
+    }
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 20px;
+    border: 1px solid var(--status-border);
+    border-radius: 50%;
+    background: var(--status-background);
+    color: var(--status-color);
+
+    svg {
+        stroke-width: 2;
+    }
+}
+
+.eyebrow {
+    margin-bottom: 14px;
+    color: var(--status-color);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.title {
+    max-width: 360px;
+    margin-bottom: 18px;
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-size: clamp(32px, 6vw, 42px);
+    line-height: 1.15;
+    font-weight: 300;
+    text-wrap: balance;
+}
+
+.description {
+    color: $secondary-color-gray;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $accent-color-sub;
+    cursor: pointer;
+
+    &:hover {
+        background: rgb(31 35 40 / 4%);
+        color: $accent-color-dark;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #49515a;
+        outline-offset: 4px;
+    }
+}
+
+.hint {
+    width: 100%;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--status-border);
+    color: $accent-color-sub;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.success {
+    --status-color: #15803d;
+    --status-border: rgb(21 128 61 / 24%);
+    --status-background: rgb(22 163 74 / 12%);
+    --notice-background: rgb(236 253 243 / 95%);
+}
+
+.error {
+    --status-color: #c62828;
+    --status-border: rgb(198 40 40 / 24%);
+    --status-background: rgb(220 38 38 / 10%);
+    --notice-background: rgb(255 240 240 / 95%);
+}

@@ -54,7 +54,6 @@
     }
 
     &__instructions,
-    &__sendError,
     &__errors,
     &__status {
         grid-column: 1 / -1;
@@ -115,6 +114,17 @@
         resize: vertical;
     }
 
+    select#{&}__input {
+        min-height: 48px;
+        padding-right: 24px;
+        cursor: pointer;
+        background-color: #fff;
+
+        &:disabled {
+            cursor: wait;
+        }
+    }
+
     &__submit {
         justify-self: start;
         min-height: 12px;
@@ -140,8 +150,7 @@
     }
 
     &__fieldError,
-    &__errors,
-    &__sendError {
+    &__errors {
         color: #982525;
         font-size: 16px;
         line-height: 1.6;
@@ -180,7 +189,7 @@
         text-underline-offset: 3px;
     }
 
-    :is(input, textarea, button, a, [tabindex]):focus-visible {
+    :is(input, textarea, select, button, a, [tabindex]):focus-visible {
         outline: 2px solid #49515a;
         outline-offset: 4px;
     }

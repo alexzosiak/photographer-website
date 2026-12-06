@@ -47,7 +47,15 @@ environment when deploying):
 ```dotenv
 SMTP_USER=mokina.viktoria.photo@gmail.com
 SMTP_APP_PASSWORD=
+CONTACT_EMAIL_TO=mokina.viktoria.photo@gmail.com
 ```
+
+For a test with your own Gmail account, set `SMTP_USER` to that account,
+`SMTP_APP_PASSWORD` to an app password created in the same Google account,
+and `CONTACT_EMAIL_TO` to your own address. `CONTACT_EMAIL_TO` controls where
+enquiries are delivered; when omitted, it defaults to the photographer's address.
+Restart the server after changing these values. Before deploying, configure
+the intended sender and recipient in the hosting environment too.
 
 Enable Google 2-Step Verification, then create a Google App Password:
 https://support.google.com/accounts/answer/185833

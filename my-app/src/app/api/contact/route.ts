@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { contactSources } from '@/lib/contact-sources';
 
 export const runtime = 'nodejs';
 
-const recipient = 'mokina.viktoria.photo@gmail.com';
+const defaultRecipient = 'mokina.viktoria.photo@gmail.com';
 const limits = {
     names: 160,
     email: 254,
@@ -12,6 +13,7 @@ const limits = {
     location: 200,
     message: 5000,
     instagram: 100,
+    source: 100,
 };
 const unavailable =
     'Your message could not be sent. Please try again later or contact me on Instagram.';
@@ -81,6 +83,8 @@ export async function POST(request: Request) {
         errors.names = 'Please enter your name(s).';
     if (!/^[^\s@<>]+@[^\s@<>]+$/.test(values.email))
         errors.email = 'Please enter a valid email address.';
+    if (values.source && !contactSources.some((source) => source === values.source))
+        errors.source = 'Please select one of the available options.';
     if (values.date) {
         const parsed = new Date(values.date + 'T00:00:00Z');
         const today = new Intl.DateTimeFormat('en-CA', {
@@ -109,7 +113,8 @@ export async function POST(request: Request) {
         );
     }
 
-    const user = process.env.SMTP_USER || recipient;
+    const recipient = process.env.CONTACT_EMAIL_TO?.trim() || defaultRecipient;
+    const user = process.env.SMTP_USER?.trim() || defaultRecipient;
     const password = process.env.SMTP_APP_PASSWORD?.replace(/\s/g, '');
     if (!password) {
         return NextResponse.json({ error: unavailable }, { status: 503 });
@@ -139,7 +144,8 @@ export async function POST(request: Request) {
                 `Date: ${values.date || 'Not specified'}`,
                 `Phone: ${values.phone || 'Not specified'}`,
                 `Location: ${values.location || 'Not specified'}`,
-                `Instagram: ${values.instagram || 'Not specified'}`,
+                `Media: ${values.instagram || 'Not specified'}`,
+                `Source (How did you find me?): ${values.source || 'Not specified'}`,
                 '',
                 'Message:',
                 values.message || 'Not specified',
