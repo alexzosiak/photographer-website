@@ -2,14 +2,13 @@ import SiteAnalytics from '@/components/analytics/SiteAnalytics';
 import type { Metadata } from 'next';
 import AppFooter from '@/components/shared/app-footer/AppFooter';
 import AppHeader from '@/components/shared/app-header/AppHeader';
-import heroImage from '@/components/home-page/Hero/hero.png';
 
 const socialImages = process.env.SITE_URL
     ? [{
-          url: heroImage.src,
-          width: heroImage.width,
-          height: heroImage.height,
-          alt: 'Wedding photography by Viktoria Mokina in Ireland',
+          url: '/og-vm.jpg',
+          width: 1200,
+          height: 630,
+          alt: 'VM — Viktoria Mokina Photography',
       }]
     : undefined;
 
