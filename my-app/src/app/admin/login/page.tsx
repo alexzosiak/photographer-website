@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import styles from "./page.module.scss";
 
 export default function AdminLoginPage() {
@@ -45,6 +46,9 @@ export default function AdminLoginPage() {
         <p className={styles.text}>
           Enter the admin password to manage galleries and photo stories.
         </p>
+        <Link href="/" className={styles.link}>
+            Back to home
+        </Link>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.field}>

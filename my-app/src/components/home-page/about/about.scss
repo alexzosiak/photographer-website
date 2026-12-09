@@ -61,11 +61,18 @@
         gap: 10px;
     }
 
+    &__image-frame {
+        width: 100%;
+        max-width: 354px;
+        overflow: hidden;
+    }
+
     &__image {
         display: block;
-        width: 38%;
-        max-width: 354px;
+        width: 100%;
         height: auto;
+        transform: scale(1.25);
+        transform-origin: center;
     }
     @media (max-width: 1023px) {
         &__container { padding: 0 1.5rem; gap: 2rem; }

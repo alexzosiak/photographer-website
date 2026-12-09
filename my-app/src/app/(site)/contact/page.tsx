@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Form from '@/components/contact-page/form/Form';
 
 const packageMessages: Record<string, string> = {
@@ -6,6 +7,15 @@ const packageMessages: Record<string, string> = {
         'Hi Viktoria! We would love to inquire about availability for the Wedding STANDART (250 €) package.',
     maximum:
         'Hi Viktoria! We would love to inquire about availability for the Wedding MAXIMUM (350 €) package.',
+};
+
+export const metadata: Metadata = {
+    title: 'Contact & Book a Wedding Photographer',
+    description:
+        'Get in touch with documentary wedding photographer Viktoria Mokina. Check availability for Dublin, Wexford, Wicklow, Waterford, Kilkenny, Kildare & Meath.',
+    alternates: {
+        canonical: '/contact',
+    },
 };
 
 const Contact = async ({

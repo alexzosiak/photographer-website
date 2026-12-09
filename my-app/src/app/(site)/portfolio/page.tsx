@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
 import styles from './page.module.scss';
 import GalleryList from './GalleryList';
 import { getGalleries } from '@/lib/galleries';
 
+export const metadata: Metadata = {
+    title: 'Wedding & Couple Photography Portfolio',
+    description:
+        'Explore Viktoria Mokina’s photography portfolio featuring weddings, elopements, couples, family & maternity stories in Dublin, Wexford, Wicklow & the South East.',
+    alternates: {
+        canonical: '/portfolio',
+    },
+};
 
 export const dynamic = 'force-dynamic';
 
