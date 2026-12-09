@@ -192,3 +192,16 @@ test('proxy blocks forged sessions and lets signed sessions through', () => {
     assert.equal(proxy(valid).status, 200);
     assert.equal(proxy(new NextRequest('https://photo.example/admin/login')).status, 200);
 });
+
+test('all admin responses exclude indexing, including login and redirects', () => {
+    const { proxy } = load('src/proxy.ts');
+    for (const pathname of ['/admin', '/admin/login', '/admin/galleries']) {
+        const anonymous = proxy(new NextRequest(`https://photo.example${pathname}`));
+        assert.equal(anonymous.headers.get('x-robots-tag'), 'noindex, nofollow');
+        const authenticated = proxy(new NextRequest(`https://photo.example${pathname}`, {
+            headers: { cookie: `admin_session=${session.createAdminSession()}` },
+        }));
+        assert.equal(authenticated.headers.get('x-robots-tag'), 'noindex, nofollow');
+    }
+    assert.equal(proxy(new NextRequest('https://photo.example/portfolio')).headers.get('x-robots-tag'), null);
+});

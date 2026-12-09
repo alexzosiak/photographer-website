@@ -7,19 +7,19 @@ export function proxy(request: NextRequest) {
     const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
     const isLoginPage = pathname === '/admin/login';
 
-    if (!isAdminPage || isLoginPage) {
+    if (!isAdminPage) {
         return NextResponse.next();
     }
 
-    const isLoggedIn = verifyAdminSession(
+    const isLoggedIn = isLoginPage || verifyAdminSession(
         request.cookies.get(ADMIN_SESSION_COOKIE)?.value,
     );
 
-    if (!isLoggedIn) {
-        return NextResponse.redirect(new URL('/admin/login', request.url));
-    }
-
-    return NextResponse.next();
+    const response = isLoggedIn
+        ? NextResponse.next()
+        : NextResponse.redirect(new URL('/admin/login', request.url));
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
 }
 
 export const config = {
