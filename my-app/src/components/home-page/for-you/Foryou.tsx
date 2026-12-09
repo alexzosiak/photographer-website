@@ -7,13 +7,13 @@ const ForYou = () => {
         <section className="foryou">
             <div className="foryou__container">
                 <div className="foryou__content">
-                    <h2 className="foryou__content-title">This is for you if...</h2>
+                    <h2 className="foryou__content-title">My Wedding Photography Is For You If...</h2>
                     <ul className="foryou__content-list">
-                        <li className="foryou__content-item">you want natural, emotional photographs, not stiff poses or over-edited images.</li>
-                        <li className="foryou__content-item">you want a photographer who truly cares and feels your story, not just shows up with a camera.</li>
-                        <li className="foryou__content-item">you want to forget about posing completely and simply live your day — while it’s captured beautifully.</li>
-                        <li className="foryou__content-item">you want photos that help you remember how it felt, not only how it looked.</li>
-                        <li className="foryou__content-item">you want images that will move you to tears, laughter and joy, even years from now.</li>
+                        <li className="foryou__content-item">You want natural, candid wedding photographs — no stiff poses or heavy over-editing.</li>
+                        <li className="foryou__content-item">You care more about how your day felt than staging every minute for the camera.</li>
+                        <li className="foryou__content-item">You want a photographer who guides you gently, fixes the little details, and keeps things relaxed.</li>
+                        <li className="foryou__content-item">You value genuine laughter, happy tears, and real moments with the people you love most.</li>
+                        <li className="foryou__content-item">You dream of timeless photographs that bring back every emotion years from now.</li>
                     </ul>
                 </div>
                 <Image src={fox} alt="Fox" className="foryou__img" sizes="(max-width: 428px) calc(100vw - 82px), (max-width: 767px) 346px, (max-width: 1023px) 34vw, 346px"/>

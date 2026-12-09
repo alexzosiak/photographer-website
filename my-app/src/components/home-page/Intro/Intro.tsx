@@ -20,9 +20,7 @@ const Intro = async () => {
                 Real Connection. True Emotion. Completely You.
             </h2>
             <p className="intro__description">
-                Your wedding isn’t a photoshoot — it’s a celebration. No stiff
-                poses, no pressure. Just light, joyful, emotional moments
-                captured effortlessly as they unfold.
+                Your wedding in Ireland isn't a photoshoot — it's a celebration. Through relaxed, documentary wedding photography, I capture every joyful, unscripted moment naturally as your day unfolds.
             </p>
 
             <ul className="intro__list">

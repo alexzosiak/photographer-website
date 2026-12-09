@@ -6,9 +6,9 @@ const ContactCta = () => {
     return (
         <section className="contact-cta">
             <span className="contact-cta__eyebrow">Your Story Begins Here</span>
-            <h2 className="contact-cta__title">Ready to tell your love story? Let’s create something timeless together.</h2>
-            <p className="contact-cta__description">Tell me about your celebration, your vision, and your date — I would love to hear from you.</p>
-            <Link href={'/contact'} className="contact-cta__button">Get in touch 
+            <h2 className="contact-cta__title">Planning your wedding in Ireland? Let’s talk.</h2>
+            <p className="contact-cta__description">Tell me about your celebration, your venue, and your date — I’d love to hear your plans and will get back to you within 24 hours.</p>
+            <Link href={'/contact'} className="contact-cta__button">Check your date 
             <ArrowRight
                     size={16}
                     className="contact-cta__button-arrow"

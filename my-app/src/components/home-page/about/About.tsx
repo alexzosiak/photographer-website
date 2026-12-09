@@ -10,7 +10,8 @@ const About = () => {
                         src={Victoria}
                         alt="Viktoria, wedding and family photographer"
                         className="about__image"
-                        unoptimized
+                        quality={90}
+                        sizes="(max-width: 393px) calc(125vw - 50px), 443px"
                     />
                 </div>
                 <div className="about__content">
