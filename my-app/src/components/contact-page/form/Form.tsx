@@ -5,6 +5,7 @@ import { useCallback, useId, useRef, useState, type FormEvent } from 'react';
 import ResultModal from '../result-modal/ResultModal';
 import portrait from '../../../../public/contact/202.jpg';
 import { contactSources } from '@/lib/contact-sources';
+import { readContactResponse } from '@/lib/contact-response';
 import styles from './form.module.scss';
 
 const fields = [
@@ -73,7 +74,7 @@ const Form = ({ initialMessage = '', minDate }: FormProps) => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
             });
-            const result = await response.json();
+            const result = await readContactResponse(response);
             if (!response.ok || result.success !== true) {
                 if (result.errors) {
                     setErrors(result.errors);

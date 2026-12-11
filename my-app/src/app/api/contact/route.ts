@@ -117,6 +117,7 @@ export async function POST(request: Request) {
     const user = process.env.SMTP_USER?.trim() || defaultRecipient;
     const password = process.env.SMTP_APP_PASSWORD?.replace(/\s/g, '');
     if (!password) {
+        console.error('Contact email is not configured: SMTP_APP_PASSWORD is missing.');
         return NextResponse.json({ error: unavailable }, { status: 503 });
     }
 
@@ -152,10 +153,17 @@ export async function POST(request: Request) {
             ].join('\n'),
         });
         if (!result.accepted.length) {
+            console.error('Contact email was not accepted by the mail server.');
             return NextResponse.json({ error: unavailable }, { status: 502 });
         }
         return NextResponse.json({ success: true });
-    } catch {
+    } catch (error) {
+        // Log diagnostic codes only; SMTP errors can contain private enquiry data.
+        const failure = error && typeof error === 'object' ? error as Record<string, unknown> : {};
+        console.error('Contact email delivery failed:', {
+            code: typeof failure.code === 'string' && /^[A-Z_]{1,40}$/.test(failure.code) ? failure.code : 'UNKNOWN',
+            responseCode: typeof failure.responseCode === 'number' ? failure.responseCode : undefined,
+        });
         return NextResponse.json({ error: unavailable }, { status: 502 });
     } finally {
         transport.close();
