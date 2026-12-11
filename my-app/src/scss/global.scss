@@ -11,11 +11,34 @@
     font-weight: 300;
 }
 
-body {
-    font-family: "Plus Jakarta Sans", sans-serif;
+html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
-@media (width < 768px) {
+body {
+    font-family: var(--font-jakarta), sans-serif;
+    color: $accent-color-dark;
+    background-color: #fff;
+}
+
+// Let component styles define control colors instead of browser defaults.
+:where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+}
+
+button,
+input[type='button'],
+input[type='submit'],
+input[type='reset'] {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+}
+
+@media (max-width: 767.98px) {
     body:has(.navigation__list--open) {
         overflow: hidden;
     }

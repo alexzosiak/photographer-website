@@ -3,7 +3,7 @@
 .navigation {
     width: 100%;
 
-    @media (width < 768px) {
+    @media (max-width: 767.98px) {
         position: relative;
         min-height: 72px;
 
@@ -16,7 +16,7 @@
         align-items: center;
         column-gap: 1rem;
 
-        @media (width < 768px) {
+        @media (max-width: 767.98px) {
             display: flex;
             flex-direction: column;
             gap: 1rem;
@@ -75,8 +75,14 @@
 
     &__toggle {
         display: none;
+        color: $accent-color-dark;
 
-        @media (width < 768px) {
+        &:focus-visible {
+            outline: 2px solid $accent-color-sub;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 767.98px) {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -136,9 +142,16 @@
     }
 }
 
-@media (width < 768px) {
+@media (max-width: 767.98px) {
 
     .navigation {
+        &__link {
+            display: inline-block;
+            font-size: 1.125rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
         .brand {
             order: -1;
         }
@@ -152,6 +165,7 @@
             overflow-y: auto;
             overscroll-behavior: contain;
             background: white;
+            justify-content: center;
             justify-content: safe center;
             gap: 2rem;
         }

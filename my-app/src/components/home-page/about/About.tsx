@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Victoria from './Viktoria.jpg';
+import Victoria from './Viktoria.webp';
 import './about.scss';
 const About = () => {
     return (
@@ -10,8 +10,9 @@ const About = () => {
                         src={Victoria}
                         alt="Viktoria, wedding and family photographer"
                         className="about__image"
-                        quality={90}
-                        sizes="(max-width: 393px) calc(125vw - 50px), 443px"
+                        quality={75}
+                        placeholder="blur"
+                        sizes="(max-width: 394px) calc(125vw - 50px), 443px"
                     />
                 </div>
                 <div className="about__content">

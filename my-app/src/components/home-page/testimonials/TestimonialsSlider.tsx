@@ -104,7 +104,7 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                             height={testimonial.height}
                             unoptimized
                             className={styles.image}
-                            sizes="(max-width: 402px) calc(100vw - 82px), (max-width: 767px) 320px, (max-width: 1023px) 34vw, 320px"
+                            sizes="(max-width: 767px) calc(100vw - 94px), (max-width: 1023px) 34vw, 320px"
                         />
                         <div className={styles.content}>
                             <span
