@@ -2,14 +2,16 @@ import type { Metadata } from 'next';
 import Form from '@/components/contact-page/form/Form';
 import ContactSection from '@/components/contact-page/contact-section/ContactSection';
 import Devider from '@/components/shared/devider/Devider';
+import { pricingGroups } from '@/lib/pricing-packages';
 
-const packageMessages: Record<string, string> = {
-    mini: 'Hi Viktoria! We would love to inquire about availability for the Wedding MINI (160 €) package.',
-    standart:
-        'Hi Viktoria! We would love to inquire about availability for the Wedding STANDART (250 €) package.',
-    maximum:
-        'Hi Viktoria! We would love to inquire about availability for the Wedding MAXIMUM (350 €) package.',
-};
+const packageMessages: Record<string, string> = Object.fromEntries(
+    pricingGroups.flatMap(({ bookingLabel, packages }) =>
+        packages.map(({ id, title, price }) => [
+            id,
+            `Hi Viktoria! We would love to inquire about availability for the ${bookingLabel} ${title.toUpperCase()} (${price} €) package.`,
+        ]),
+    ),
+);
 
 export const metadata: Metadata = {
     title: 'Contact & Book a Wedding Photographer',

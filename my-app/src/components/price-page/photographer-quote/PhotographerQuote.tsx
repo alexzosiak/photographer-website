@@ -3,11 +3,10 @@ const PhotographerQuote = () => {
     return (
         <section className={styles.quote}>
             <blockquote className={styles.text}>
-                “Photography begins where my heart opens — to you, your story,
-                and the emotions you’ll feel again and again.”
+               “Behind every photograph is trust, ease, and genuine connection, so you can be fully present in your day while I take care of the rest.” 
             </blockquote>
 
-            <p className={styles.author}>— Your photographer</p>
+            <p className={styles.author}>— Viktoria</p>
         </section>
     );
 };

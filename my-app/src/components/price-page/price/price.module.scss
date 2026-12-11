@@ -5,7 +5,7 @@
 
     &__container {
         width: 100%;
-        max-width: 1056px;
+        max-width: 964px;
         margin: 0 auto;
     }
 
@@ -24,8 +24,9 @@
 
     &__packages {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 15px;
+        grid-template-columns: repeat(3, minmax(0, 300px));
+        justify-content: center;
+        gap: 32px;
         max-width: 1440px;
         margin: 0 auto;
         padding: 0;
@@ -36,7 +37,7 @@
         display: flex;
         flex-direction: column;
         min-width: 0;
-        padding: 24px;
+        padding: 18px;
         border: 1px solid #dcdfe3;
     }
 
@@ -50,7 +51,7 @@
     }
 
     &__packageTitle {
-        margin: 42px 0 36px;
+        margin: 31.5px 0 27px;
         text-align: center;
         font-size: 1.5rem;
         font-weight: 100;
@@ -61,8 +62,7 @@
     }
 
     &__features {
-        flex: 1;
-        margin: 0 0 44px;
+        margin: 0 0 20px;
         padding-left: 18px;
         color: #65707d;
         font-size: 0.9rem;
@@ -79,12 +79,13 @@
     }
 
     &__footer {
-        padding-top: 36px;
+        margin-top: auto;
+        padding-top: 20px;
         border-top: 1px solid #dcdfe3;
     }
 
     &__amount {
-        margin: 0 0 28px;
+        margin: 0 0 21px;
         font-family: var(--font-cormorant), Georgia, serif;
         text-align: center;
         font-size: 2rem;
@@ -123,7 +124,7 @@
         }
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1200px) {
         & {
             padding: 48px 24px 0;
         }
@@ -134,18 +135,18 @@
         }
 
         &__packages {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
+            grid-template-columns: repeat(2, minmax(0, 300px));
+            gap: 32px;
         }
 
         &__card {
-            padding: 20px;
+            padding: 18px;
         }
 
         &__card:last-child:nth-child(odd) {
             grid-column: 1 / -1;
             justify-self: center;
-            width: calc((100% - 24px) / 2);
+            width: min(100%, 300px);
         }
 
         &__packageTitle {
@@ -153,13 +154,13 @@
         }
 
         &__features {
-            margin-bottom: 28px;
-            font-size: 1rem;
-            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            line-height: 1.8;
         }
 
         &__footer {
-            padding-top: 24px;
+            padding-top: 20px;
         }
 
         &__amount {
@@ -184,11 +185,11 @@
         &__packages {
             grid-template-columns: minmax(0, 1fr);
             max-width: 440px;
-            gap: 24px;
+            gap: 32px;
         }
 
         &__card {
-            padding: 20px;
+            padding: 18px;
         }
 
         &__card:last-child:nth-child(odd) {
@@ -202,7 +203,7 @@
     }
 
     @media (max-width: 360px) {
-        &__card { padding: 16px; }
+        &__card { padding: 18px; }
         &__packageTitle { letter-spacing: 0.18em; text-indent: 0.18em; }
     }
 
@@ -210,5 +211,22 @@
         &__bookButton {
             transition: none;
         }
+    }
+}
+
+// Keep four wedding cards in one row on wide screens.
+@media (min-width: 1201px) {
+    .price__container[data-category='wedding'] {
+        max-width: 1296px;
+    }
+
+    .price__container[data-category='wedding'] .price__packages {
+        grid-template-columns: repeat(4, minmax(0, 300px));
+    }
+}
+
+.price__container[data-category='family-engagement'] {
+    .price__image {
+        aspect-ratio: 4 / 3;
     }
 }
