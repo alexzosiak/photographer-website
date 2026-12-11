@@ -5,6 +5,19 @@ const path = require('node:path');
 const ts = require('typescript');
 const sharp = require('sharp');
 
+test('admin responses preserve JSON errors and explain HTML failures without a JSON parsing error', async () => {
+    const { readAdminApiResponse } = load('src/lib/admin-api-response.ts', {});
+    const payload = { testimonial: { id: 'saved' } };
+    assert.deepEqual(await readAdminApiResponse(Response.json(payload)), payload);
+    await assert.rejects(readAdminApiResponse(Response.json({ error: 'Photo is invalid' }, { status: 400 })), /Photo is invalid/);
+    for (const [status, message] of [[500, /HTTP 500/], [404, /endpoint was not found/], [413, /too large/], [401, /Sign in again/]]) {
+        await assert.rejects(readAdminApiResponse(new Response('<!DOCTYPE html>', { status, headers: { 'content-type': 'text/html' } })), message);
+    }
+    await assert.rejects(readAdminApiResponse(new Response('<!DOCTYPE html>', { status: 502, headers: { 'content-type': 'application/json' } })), /HTTP 502/);
+    await assert.rejects(readAdminApiResponse(Response.json(null)), /unexpected response/);
+    await assert.rejects(readAdminApiResponse(Response.json([])), /unexpected response/);
+});
+
 function load(relative, mocks) {
     const source = fs.readFileSync(path.resolve(relative), 'utf8');
     const { outputText } = ts.transpileModule(source, {

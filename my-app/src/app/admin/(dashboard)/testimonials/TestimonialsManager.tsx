@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { MapPin, Pencil, Plus, Quote, Trash2, X } from 'lucide-react';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
 import type { Testimonial } from '@/lib/testimonials';
+import { readAdminApiResponse } from '@/lib/admin-api-response';
 import styles from './page.module.scss';
 
 type Props = { testimonials: Testimonial[]; publicUrl: string };
@@ -68,8 +69,8 @@ export default function TestimonialsManager({ testimonials, publicUrl }: Props) 
             const response = await fetch(editing ? `/api/admin/testimonials/${editing.id}` : '/api/admin/testimonials', {
                 method: editing ? 'PATCH' : 'POST', body: form,
             });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Unable to save testimonial');
+            const data = await readAdminApiResponse<{ testimonial: Testimonial }>(response);
+            if (!data.testimonial?.id) throw new Error('The server did not return the saved testimonial. Refresh the page to check whether it was saved.');
             setItems((current) => editing
                 ? current.map((item) => item.id === editing.id ? data.testimonial : item)
                 : [data.testimonial, ...current]);
@@ -88,8 +89,8 @@ export default function TestimonialsManager({ testimonials, publicUrl }: Props) 
         setStatus('Deleting testimonial…');
         try {
             const response = await fetch(`/api/admin/testimonials/${testimonial.id}`, { method: 'DELETE' });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Unable to delete testimonial');
+            const data = await readAdminApiResponse<{ success: boolean }>(response);
+            if (data.success !== true) throw new Error('The server did not confirm deletion. Refresh the page to check the testimonial.');
             setItems((current) => current.filter((item) => item.id !== testimonial.id));
             if (editing?.id === testimonial.id) reset();
             setStatus('Testimonial deleted.');
