@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { deleteR2Keys, r2 } from '@/lib/r2';
 import { pool } from '@/lib/db';
-import sharp from 'sharp';
+import { processImage } from '@/lib/image-processing';
 import { randomUUID } from 'node:crypto';
 import { isValidGallerySlug, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
 import { createPhotoVariants, getPhotoVariantKeys, PHOTO_CACHE_CONTROL } from '@/lib/photo-variants';
@@ -63,14 +63,10 @@ export async function POST(request: Request) {
         }));
 
         if (type === 'cover') {
-            const cover = await sharp(buffer, { limitInputPixels: 100_000_000 })
-                .rotate()
-                .resize(1200, 1200, { fit: 'cover', withoutEnlargement: true })
-                .webp({ quality: 82 })
-                .toBuffer();
+            const cover = await processImage(buffer, { width: 1200, height: 1200, fit: 'cover', quality: 82 });
             const key = `covers/${slug}/${fileId}.webp`;
             uploadedKeys = [key];
-            await put(key, cover);
+            await put(key, cover.data);
             return NextResponse.json({ success: true, key });
         }
 

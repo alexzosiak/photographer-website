@@ -1,3 +1,4 @@
+import CloudflareAnalytics from '@/components/analytics/CloudflareAnalytics';
 import SiteAnalytics from '@/components/analytics/SiteAnalytics';
 import type { Metadata } from 'next';
 import AppFooter from '@/components/shared/app-footer/AppFooter';
@@ -41,7 +42,9 @@ export default function RootLayout({
             <AppHeader />
             {children}
             <AppFooter />
-            {process.env.VERCEL_ENV === 'production' && <SiteAnalytics />}
+            {process.env.DEPLOY_TARGET === 'cloudflare'
+                ? <CloudflareAnalytics />
+                : process.env.VERCEL_ENV === 'production' && <SiteAnalytics />}
         </>
     );
 }

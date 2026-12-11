@@ -52,6 +52,24 @@ function BreakdownPanel({ panel, result }: { panel: typeof panels[number]; resul
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ days?: string | string[] }> }) {
     // Guard before fetching: layouts and pages can be rendered concurrently.
     await requireAdminAuth();
+    if (process.env.DEPLOY_TARGET === 'cloudflare') {
+        return (
+            <section className={styles.page}>
+                <Link href="/admin" className={styles.backLink}>← Back to dashboard</Link>
+                <div className={styles.heading}>
+                    <div><h1>Your audience<span>.</span></h1><p>View your website traffic in Cloudflare Web Analytics.</p></div>
+                    <span className={styles.serviceBadge}><ChartNoAxesCombined size={14} aria-hidden="true" /> Cloudflare Web Analytics</span>
+                </div>
+                <section className={styles.setup}>
+                    <h2>Website traffic</h2>
+                    <p>{process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN
+                        ? 'The traffic integration is configured. Reports are available in your Cloudflare dashboard.'
+                        : 'Add your website in Cloudflare Web Analytics and set CLOUDFLARE_WEB_ANALYTICS_TOKEN to begin collecting visits.'}</p>
+                    <a className={styles.primaryButton} href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener noreferrer">Open Cloudflare Web Analytics <ArrowUpRight size={15} aria-hidden="true" /></a>
+                </section>
+            </section>
+        );
+    }
     const params = await searchParams;
     const days = analyticsPeriod(params.days);
     const result = await getVercelAnalytics(String(days));

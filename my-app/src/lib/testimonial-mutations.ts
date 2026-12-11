@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import sharp from 'sharp';
+import { processImage } from '@/lib/image-processing';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
@@ -32,11 +32,9 @@ export async function saveTestimonial(request: Request, id?: string) {
             return NextResponse.json({ error: 'Image must be between 1 byte and 50 MB' }, { status: 413 });
         }
         try {
-            image = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 100_000_000 })
-                .rotate()
-                .resize(2600, 2600, { fit: 'inside', withoutEnlargement: true })
-                .webp({ quality: 85 })
-                .toBuffer({ resolveWithObject: true });
+            image = await processImage(Buffer.from(await file.arrayBuffer()), {
+                width: 2600, height: 2600, fit: 'inside', quality: 85,
+            });
         } catch {
             return NextResponse.json({ error: 'Unable to process this photo. Choose a valid image up to 100 megapixels.' }, { status: 400 });
         }
@@ -62,8 +60,8 @@ export async function saveTestimonial(request: Request, id?: string) {
         let height = current?.height;
         if (image) {
             imageKey = `testimonials/${randomUUID()}.webp`;
-            width = image.info.width;
-            height = image.info.height;
+            width = image.width;
+            height = image.height;
             uploadedKey = imageKey;
             await r2.send(new PutObjectCommand({
                 Bucket: process.env.R2_BUCKET_NAME!, Key: imageKey, Body: image.data,

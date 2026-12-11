@@ -117,10 +117,37 @@ export async function POST(request: Request) {
     const recipient = process.env.CONTACT_EMAIL_TO?.trim() || defaultRecipient;
     const user = process.env.SMTP_USER?.trim() || defaultRecipient;
     const password = process.env.SMTP_APP_PASSWORD?.replace(/\s/g, '');
-    if (!password) {
+    const provider = process.env.CONTACT_EMAIL_PROVIDER || (process.env.DEPLOY_TARGET === 'cloudflare' ? 'resend' : 'smtp');
+    if (!['smtp', 'resend'].includes(provider)) return NextResponse.json({ error: unavailable }, { status: 503 });
+    if (provider === 'resend' && (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL_FROM)) {
+        console.error('Contact email is not configured for HTTPS delivery.');
+        return NextResponse.json({ error: unavailable }, { status: 503 });
+    }
+    if (provider === 'smtp' && !password) {
         console.error('Contact email is not configured: SMTP_APP_PASSWORD is missing.');
         return NextResponse.json({ error: unavailable }, { status: 503 });
     }
+
+    const mail = {
+        from: { name: 'Viktoria Mokina Photography', address: user },
+        to: recipient,
+        replyTo: { name: values.names, address: values.email },
+        subject: `New photography enquiry — ${values.names}`,
+        text: [
+            'New enquiry from your website',
+            '',
+            `Name(s): ${values.names}`,
+            `Email: ${values.email}`,
+            `Date: ${values.date || 'Not specified'}`,
+            `Phone: ${values.phone || 'Not specified'}`,
+            `Location: ${values.location || 'Not specified'}`,
+            `Media: ${values.instagram || 'Not specified'}`,
+            `Source (How did you find me?): ${values.source || 'Not specified'}`,
+            '',
+            'Message:',
+            values.message || 'Not specified',
+        ].join('\n'),
+    };
 
     try {
         const retryAfter = await consumeContactAttempt(values.email);
@@ -135,6 +162,32 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: unavailable }, { status: 503 });
     }
 
+    if (provider === 'resend') {
+        try {
+            const response = await fetch('https://api.resend.com/emails', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    from: process.env.CONTACT_EMAIL_FROM,
+                    to: [recipient],
+                    reply_to: values.email,
+                    subject: mail.subject,
+                    text: mail.text,
+                }),
+                signal: AbortSignal.timeout(20000),
+            });
+            const result = response.ok ? await response.json() : null;
+            if (!response.ok || typeof result?.id !== 'string' || !result.id) {
+                console.error('Contact HTTPS email delivery was not accepted.');
+                return NextResponse.json({ error: unavailable }, { status: 502 });
+            }
+            return NextResponse.json({ success: true });
+        } catch {
+            console.error('Contact HTTPS email delivery failed.');
+            return NextResponse.json({ error: unavailable }, { status: 502 });
+        }
+    }
+
     const transport = nodemailer.createTransport({
         service: 'gmail',
         auth: { user, pass: password },
@@ -146,26 +199,7 @@ export async function POST(request: Request) {
     });
 
     try {
-        const result = await transport.sendMail({
-            from: { name: 'Viktoria Mokina Photography', address: user },
-            to: recipient,
-            replyTo: { name: values.names, address: values.email },
-            subject: `New photography enquiry — ${values.names}`,
-            text: [
-                'New enquiry from your website',
-                '',
-                `Name(s): ${values.names}`,
-                `Email: ${values.email}`,
-                `Date: ${values.date || 'Not specified'}`,
-                `Phone: ${values.phone || 'Not specified'}`,
-                `Location: ${values.location || 'Not specified'}`,
-                `Media: ${values.instagram || 'Not specified'}`,
-                `Source (How did you find me?): ${values.source || 'Not specified'}`,
-                '',
-                'Message:',
-                values.message || 'Not specified',
-            ].join('\n'),
-        });
+        const result = await transport.sendMail(mail);
         if (!result.accepted.length) {
             console.error('Contact email was not accepted by the mail server.');
             return NextResponse.json({ error: unavailable }, { status: 502 });

@@ -1,3 +1,9 @@
+## Deployment targets
+
+The project supports Vercel and Cloudflare Workers from one codebase.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the commands, shared Neon/R2 behavior,
+Cloudflare runtime secrets, mail setup, analytics and rollback instructions.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

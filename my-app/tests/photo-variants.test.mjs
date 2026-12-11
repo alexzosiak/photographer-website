@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { createPhotoVariants, getPhotoVariantKeys } from '../src/lib/photo-variants.ts';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { load } = require('./helpers/load-ts.cjs');
+const { createPhotoVariants, getPhotoVariantKeys } = load('src/lib/photo-variants.ts');
 
 async function image(width, height, orientation) {
     let pipeline = sharp({ create: { width, height, channels: 3, background: '#738f9c' } }).jpeg();

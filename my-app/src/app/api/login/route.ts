@@ -12,7 +12,12 @@ export async function POST(request: Request) {
     if (!isAdminAuthConfigured()) {
         return NextResponse.json({ error: 'Admin login is not configured' }, { status: 503 });
     }
-    const retryAfter = consumeAdminLoginAttempt();
+    let retryAfter;
+    try {
+        retryAfter = await consumeAdminLoginAttempt();
+    } catch {
+        return NextResponse.json({ error: 'Login is temporarily unavailable. Please try again later.' }, { status: 503 });
+    }
     if (retryAfter) {
         return NextResponse.json({ error: 'Too many login attempts. Please try again later.' }, {
             status: 429, headers: { 'Retry-After': String(retryAfter) },
