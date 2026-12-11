@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import styles from './page.module.scss';
 import type { Photo } from './SortablePhotos';
+import { preparePhotoUpload } from '@/lib/prepare-photo-upload';
+import { readAdminApiResponse } from '@/lib/admin-api-response';
 
 type Gallery = {
     id: string;
@@ -66,7 +68,7 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
 
                 const formData = new FormData();
 
-                formData.append('file', coverFile);
+                formData.append('file', await preparePhotoUpload(coverFile));
                 formData.append('slug', currentSlug);
                 formData.append('type', 'cover');
 
@@ -75,12 +77,7 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
                     body: formData,
                 });
 
-                const uploadData = await uploadRes.json();
-
-                if (!uploadRes.ok) {
-                    alert('Cover upload failed');
-                    return;
-                }
+                const uploadData = await readAdminApiResponse<{ key: string }>(uploadRes);
 
                 nextCoverKey = uploadData.key;
                 setCoverKey(uploadData.key);
@@ -99,14 +96,11 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
                 }),
             });
 
-            if (!res.ok) {
-                alert('Failed to update gallery');
-                return;
-            }
+            await readAdminApiResponse(res);
 
             router.refresh();
-        } catch {
-            alert('Unable to connect. Please try again.');
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Unable to connect. Please try again.');
         } finally {
             setIsSaving(false);
         }

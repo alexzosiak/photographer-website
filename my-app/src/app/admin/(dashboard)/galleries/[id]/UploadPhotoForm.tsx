@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { preparePhotoUpload } from '@/lib/prepare-photo-upload';
+import { readAdminApiResponse } from '@/lib/admin-api-response';
 import styles from "./UploadPhotoForm.module.scss";
 
 type Props = {
@@ -36,32 +38,27 @@ export default function UploadPhotoForm({ galleryId }: Props) {
     setPhotoUploadLock(true);
 
     try {
+      const failures: string[] = [];
       for (const file of files) {
         setCurrentFileName(file.name);
-
-        const formData = new FormData();
-
-        formData.append("file", file);
-        formData.append("galleryId", galleryId);
-        formData.append("type", "photo");
-
-        const uploadRes = await fetch("/api/upload", {
-          method: "POST",
-          body: formData,
-        });
-
-        const uploadData = await uploadRes.json();
-
-        if (!uploadRes.ok) {
-          alert(`${file.name}: ${uploadData.error || 'Upload failed'}`);
-          continue;
+        try {
+          const formData = new FormData();
+          formData.append("file", await preparePhotoUpload(file));
+          formData.append("galleryId", galleryId);
+          formData.append("type", "photo");
+          const uploadRes = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+          await readAdminApiResponse(uploadRes);
+          setUploadedCount((count) => count + 1);
+        } catch (error) {
+          failures.push(`${file.name}: ${error instanceof Error ? error.message : 'Upload failed'}`);
         }
-
-        setUploadedCount((count) => count + 1);
       }
-
-    } catch {
-      alert('Unable to upload photos. Please try again.');
+      if (failures.length) alert(failures.join('\n'));
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Unable to upload photos. Please try again.');
     } finally {
       router.refresh();
       setIsUploading(false);

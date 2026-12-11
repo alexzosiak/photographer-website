@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useId, useRef, useState, type FormEvent } from 'react';
 import ResultModal from '../result-modal/ResultModal';
-import portrait from '@/test-img/1.png';
+import portrait from '../../../../public/contact/202.jpg';
 import { contactSources } from '@/lib/contact-sources';
 import styles from './form.module.scss';
 

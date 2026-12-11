@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import miniImage from '@/test-img/1.png';
 import { pricingGroups } from '@/lib/pricing-packages';
 import styles from './price.module.scss';
 
@@ -17,13 +16,16 @@ const Price = () => (
                     </Heading>
                     <div className={styles.price__container} data-category={id}>
                         <ul className={styles.price__packages}>
-                            {packages.map(({ id: packageId, title: packageTitle, description, price }) => (
+                            {packages.map(({ id: packageId, title: packageTitle, img, description, price }) => (
                                 <li key={packageId} className={styles.price__card}>
                                     <Image
                                         className={styles.price__image}
-                                        src={miniImage}
+                                        src={img}
+                                        loading="eager"
+                                        width={1280}
+                                        height={853}
                                         alt={`${bookingLabel} ${packageTitle}`}
-                                        sizes="(max-width: 480px) calc(100vw - 78px), (max-width: 640px) 402px, 262px"
+                                        sizes="(max-width: 480px) calc(100vw - 78px), (max-width: 640px) 402px, 292px"
                                     />
                                     <PackageHeading className={styles.price__packageTitle}>{packageTitle}</PackageHeading>
                                     <ul className={styles.price__features}>

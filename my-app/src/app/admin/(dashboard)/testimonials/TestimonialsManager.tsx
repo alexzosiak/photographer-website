@@ -5,6 +5,7 @@ import { MapPin, Pencil, Plus, Quote, Trash2, X } from 'lucide-react';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
 import type { Testimonial } from '@/lib/testimonials';
 import { readAdminApiResponse } from '@/lib/admin-api-response';
+import { preparePhotoUpload } from '@/lib/prepare-photo-upload';
 import styles from './page.module.scss';
 
 type Props = { testimonials: Testimonial[]; publicUrl: string };
@@ -65,7 +66,7 @@ export default function TestimonialsManager({ testimonials, publicUrl }: Props) 
             form.set('name', name);
             form.set('text', text);
             form.set('location', location);
-            if (image) form.set('image', image);
+            if (image) form.set('image', await preparePhotoUpload(image));
             const response = await fetch(editing ? `/api/admin/testimonials/${editing.id}` : '/api/admin/testimonials', {
                 method: editing ? 'PATCH' : 'POST', body: form,
             });

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import fox from './1.png';
+import Vika from '../../../../public/contact/201.jpg';
 import './foryou.scss';
 
 const ForYou = () => {
@@ -17,7 +17,7 @@ const ForYou = () => {
                     </ul>
                 </div>
                 <div className="foryou__photo">
-                    <Image src={fox} alt="Fox" className="foryou__img" sizes="(max-width: 428px) calc(100vw - 82px), (max-width: 767px) 346px, (max-width: 1023px) 34vw, 346px"/>
+                    <Image src={Vika} alt="Fox" className="foryou__img" sizes="(max-width: 428px) calc(100vw - 82px), (max-width: 767px) 346px, (max-width: 1023px) 34vw, 346px"/>
                 </div>
             </div>
         </section>

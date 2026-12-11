@@ -3,6 +3,8 @@
 import { useState, type ChangeEvent } from 'react';
 import LoadingImage from '@/components/shared/loading-image/LoadingImage';
 import type { IntroPhoto } from '@/lib/intro';
+import { preparePhotoUpload } from '@/lib/prepare-photo-upload';
+import { readAdminApiResponse } from '@/lib/admin-api-response';
 import styles from './page.module.scss';
 
 type Props = { photos: IntroPhoto[]; publicUrl: string };
@@ -43,10 +45,10 @@ export default function IntroManager({ photos, publicUrl }: Props) {
             for (const file of files) {
                 setStatus(`Uploading ${uploaded + 1} of ${files.length}: ${file.name}`);
                 const formData = new FormData();
-                formData.append('file', file);
+                formData.append('file', await preparePhotoUpload(file));
                 const response = await fetch('/api/admin/intro', { method: 'POST', body: formData });
-                const data = await response.json();
-                if (!response.ok) throw new Error(`${file.name}: ${data.error || 'Upload failed'}`);
+                const data = await readAdminApiResponse<{ photo: IntroPhoto }>(response);
+                if (!data.photo?.id) throw new Error('The server did not confirm the photo upload. Refresh the page to check it.');
                 setItems((current) => [...current, data.photo]);
                 uploaded++;
             }
@@ -67,8 +69,7 @@ export default function IntroManager({ photos, publicUrl }: Props) {
         setStatus('Deleting photo…');
         try {
             const response = await fetch(`/api/admin/intro/${id}`, { method: 'DELETE' });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Failed to delete photo');
+            await readAdminApiResponse(response);
             setItems((current) => current.filter((photo) => photo.id !== id));
             setStatus('Photo deleted.');
         } catch (error) {
@@ -87,8 +88,7 @@ export default function IntroManager({ photos, publicUrl }: Props) {
                 method: 'PATCH', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ photos: items.map((photo) => ({ id: photo.id, alt: photo.alt })) }),
             });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Failed to save changes');
+            const data = await readAdminApiResponse<{ photos: { id: string; alt: string }[] }>(response);
             const saved = new Map<string, string>(data.photos.map((photo: { id: string; alt: string }) => [photo.id, photo.alt]));
             setItems((current) => current.map((photo) => ({ ...photo, alt: saved.get(photo.id) ?? photo.alt })));
             setStatus('Changes saved. Alt text and photo order are updated on the home page.');

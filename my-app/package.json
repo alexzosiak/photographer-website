@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "photos:organize": "node scripts/organize-photo-storage.mjs",
-    "test:photos": "node --test tests/photo-variants.test.mjs tests/photo-upload.test.cjs 'src/app/(site)/portfolio/justified-layout.test.cjs'",
+    "test:photos": "node --test tests/photo-variants.test.mjs tests/photo-upload.test.cjs tests/prepare-photo-upload.test.cjs 'src/app/(site)/portfolio/justified-layout.test.cjs'",
     "test:testimonials": "node --test tests/testimonials.test.cjs",
     "test:intro": "node --test tests/intro.test.cjs",
     "test:analytics": "node --test tests/analytics.test.cjs",

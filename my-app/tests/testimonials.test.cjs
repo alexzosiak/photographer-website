@@ -16,6 +16,7 @@ test('admin responses preserve JSON errors and explain HTML failures without a J
     await assert.rejects(readAdminApiResponse(new Response('<!DOCTYPE html>', { status: 502, headers: { 'content-type': 'application/json' } })), /HTTP 502/);
     await assert.rejects(readAdminApiResponse(Response.json(null)), /unexpected response/);
     await assert.rejects(readAdminApiResponse(Response.json([])), /unexpected response/);
+    await assert.rejects(readAdminApiResponse(new Response('Request Entity Too Large', { status: 413 })), /too large/);
 });
 
 function load(relative, mocks) {

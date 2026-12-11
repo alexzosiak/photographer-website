@@ -5,7 +5,7 @@
 
     &__container {
         width: 100%;
-        max-width: 964px;
+        max-width: 1054px;
         margin: 0 auto;
     }
 
@@ -24,9 +24,9 @@
 
     &__packages {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 300px));
+        grid-template-columns: repeat(3, minmax(0, 330px));
         justify-content: center;
-        gap: 32px;
+        gap: 20px;
         max-width: 1440px;
         margin: 0 auto;
         padding: 0;
@@ -45,7 +45,7 @@
         display: block;
         width: 100%;
         height: auto;
-        aspect-ratio: 4 / 5;
+        aspect-ratio: 3 / 2;
         object-fit: cover;
         background: #f4f5f6;
     }
@@ -135,8 +135,8 @@
         }
 
         &__packages {
-            grid-template-columns: repeat(2, minmax(0, 300px));
-            gap: 32px;
+            grid-template-columns: repeat(2, minmax(0, 330px));
+            gap: 20px;
         }
 
         &__card {
@@ -146,7 +146,7 @@
         &__card:last-child:nth-child(odd) {
             grid-column: 1 / -1;
             justify-self: center;
-            width: min(100%, 300px);
+            width: min(100%, 330px);
         }
 
         &__packageTitle {
@@ -185,7 +185,7 @@
         &__packages {
             grid-template-columns: minmax(0, 1fr);
             max-width: 440px;
-            gap: 32px;
+            gap: 20px;
         }
 
         &__card {
@@ -217,16 +217,11 @@
 // Keep four wedding cards in one row on wide screens.
 @media (min-width: 1201px) {
     .price__container[data-category='wedding'] {
-        max-width: 1296px;
+        max-width: 1416px;
     }
 
     .price__container[data-category='wedding'] .price__packages {
-        grid-template-columns: repeat(4, minmax(0, 300px));
+        grid-template-columns: repeat(4, minmax(0, 330px));
     }
 }
 
-.price__container[data-category='family-engagement'] {
-    .price__image {
-        aspect-ratio: 4 / 3;
-    }
-}
