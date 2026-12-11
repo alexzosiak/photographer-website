@@ -3,10 +3,29 @@
   "name": "viktoria-mokina-photography",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-11",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "viktoria-mokina-photography" }],
-  "images": { "binding": "IMAGES" },
-  "vars": { "DEPLOY_TARGET": "cloudflare" },
-  "observability": { "enabled": true }
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "viktoria-mokina-photography"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "vars": {
+    "DEPLOY_TARGET": "cloudflare"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "account_id": "0d84540a5c0180edd9c820df8e76b544",
+  "workers_dev": true
 }

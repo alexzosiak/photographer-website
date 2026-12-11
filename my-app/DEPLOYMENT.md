@@ -89,6 +89,8 @@ Cloudflare; вбудовані Vercel-графіки там не відобра�
    можна зробити без налаштованої пошти, але форма тоді повертатиме помилку.
 5. Виконайте `npm run deploy:cloudflare`. Ця команда спочатку перебудує пакет.
 6. Передайте runtime secrets через `npx wrangler secret bulk .dev.vars`.
+   Також можна передати JSON-файл через `--secrets-file` під час deploy,
+   щоб код і секрети публікувалися однією версією.
    `.dev.vars` залишається локальним; у Cloudflare значення зберігаються як секрети.
 7. Перевірте головну, портфоліо, адмінку, фото, форму, robots.txt і sitemap.xml.
    Після цього можна підключати основний домен і змінювати `SITE_URL`.
@@ -122,3 +124,12 @@ WebP, видалення EXIF/XMP, маленькі фото й обкладин
 `backup/vercel-before-cloudflare-2026-12-11` та
 `checkpoint-before-cloudflare-2026-12-11`. Перемикання домену між платформами
 виконується після деплою потрібної версії; автоматичний failover не налаштований.
+
+## Поточна тестова адреса
+
+`https://viktoria-mokina-photography.viktoria-mokina.workers.dev`
+
+Для тесту `.env.cloudflare.local` і runtime secrets містять `SITE_NOINDEX=true`:
+відповіді отримують `X-Robots-Tag: noindex, nofollow`. Перед запуском на основному
+домені встановіть правильний `SITE_URL`, приберіть цей прапорець і перебудуйте сайт.
+Збірка виключає `.DS_Store` та локальні env-файли з публічних assets.

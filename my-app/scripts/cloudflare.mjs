@@ -20,6 +20,7 @@ if (command === 'build') {
     writeFileSync('.open-next/cloudflare/next-env.mjs',
         'export const production = {};\nexport const development = {};\nexport const test = {};\n');
     writeFileSync('.open-next/build-target.json', JSON.stringify({ target: 'cloudflare' }) + '\n');
+    writeFileSync('.open-next/assets/.assetsignore', '.DS_Store\n**/.DS_Store\n.env*\n**/.env*\n.dev.vars*\n');
     const check = spawnSync(process.execPath, ['scripts/check-cloudflare-bundle.mjs'], { stdio: 'inherit' });
     process.exit(check.status ?? 1);
 }

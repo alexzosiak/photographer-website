@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
     }
     return config;
   },
+  async headers() {
+    return process.env.SITE_NOINDEX === 'true' ? [{
+      source: '/:path*',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    }] : [];
+  },
   reactCompiler: true,
   // sharp loads native binaries and libvips dynamically from separate packages.
   // Include both in server bundles so Vercel can load the Linux libraries.
