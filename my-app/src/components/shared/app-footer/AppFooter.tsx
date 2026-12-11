@@ -16,7 +16,7 @@ const socialLinks = [
     },
     {
         label: 'Email',
-        href: 'mokina.viktoria.photo@gmail.com',
+        href: 'mailto:mokina.viktoria.photo@gmail.com',
         Icon: HiOutlineMail,
     },
 ];

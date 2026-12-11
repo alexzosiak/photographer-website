@@ -13,7 +13,7 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-size: clamp(2.5rem, 5vw, 3rem);
     font-weight: 300;
     line-height: 1.2;
     letter-spacing: 0.12em;
@@ -38,7 +38,11 @@
     margin: 0;
     list-style: none;
 
-    > li { min-width: 0; }
+    > li {
+        min-width: 0;
+        width: 75%;
+        justify-self: center;
+    }
 }
 
 .card {

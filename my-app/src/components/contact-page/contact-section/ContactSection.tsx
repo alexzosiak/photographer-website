@@ -19,7 +19,7 @@ const ContactSection = () => {
                         <dl className={styles.contactList}>
                             <div className={styles.item}>
                                 <dt className={styles.label}>Instagram:</dt>
-                                <dd className={styles.value}>
+                                <dd className={`${styles.value} ${styles.contactValue}`}>
                                     <a
                                         href="https://www.instagram.com/viktoria.mokina"
                                         target="_blank"
@@ -32,7 +32,7 @@ const ContactSection = () => {
                             </div>
                             <div className={styles.item}>
                                 <dt className={styles.label}>WhatsApp:</dt>
-                                <dd className={styles.value}>
+                                <dd className={`${styles.value} ${styles.contactValue}`}>
                                     <a
                                         href="https://wa.me/353870027686"
                                         target="_blank"
@@ -45,7 +45,7 @@ const ContactSection = () => {
                             </div>
                             <div className={styles.item}>
                                 <dt className={styles.label}>Email:</dt>
-                                <dd className={styles.value}>
+                                <dd className={`${styles.value} ${styles.contactValue}`}>
                                     <a
                                         href="mailto:mokina.viktoria.photo@gmail.com"
                                         className={styles.link}
@@ -56,13 +56,10 @@ const ContactSection = () => {
                             </div>
                         </dl>
                     </address>
-                    <div className={styles.item}>
+                    <div className={`${styles.item} ${styles.location}`}>
                         <p className={styles.label}>Location:</p>
                         <p className={styles.value}>
-                            Based in the East of Ireland, primarily working
-                            across Leinster and the South East — including Dublin,
-                            Meath, Kildare, Wicklow, Wexford, and Waterford — and
-                            available for weddings all across the Ireland.
+                            Dublin, Wicklow, Wexford, Kildare, Kilkenny, Waterford &amp; Meath
                         </p>
                     </div>
                 </div>

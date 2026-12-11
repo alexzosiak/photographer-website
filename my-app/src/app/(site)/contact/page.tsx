@@ -5,10 +5,10 @@ import Devider from '@/components/shared/devider/Devider';
 import { pricingGroups } from '@/lib/pricing-packages';
 
 const packageMessages: Record<string, string> = Object.fromEntries(
-    pricingGroups.flatMap(({ bookingLabel, packages }) =>
+    pricingGroups.flatMap(({ packages }) =>
         packages.map(({ id, title, price }) => [
             id,
-            `Hi Viktoria! We would love to inquire about availability for the ${bookingLabel} ${title.toUpperCase()} (${price} €) package.`,
+            `Hi Viktoria! We would love to inquire about availability for the ${title.toUpperCase()} (${price} €) package.`,
         ]),
     ),
 );
