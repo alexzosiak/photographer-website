@@ -93,22 +93,24 @@ const Form = ({ initialMessage = '', minDate }: FormProps) => {
 
     return (
         <section id="contact-form" className={styles.form} aria-labelledby={`${id}-title`}>
+            <header className={styles.form__header}>
+                <h2 id={`${id}-title`} className={styles.form__title}>Be in touch</h2>
+                <p className={styles.form__intro}>
+                    Fill in the form below and I will get back to you within 24 hours.
+                </p>
+            </header>
             <div className={styles.form__card}>
-                <Image
-                    className={styles.form__portrait}
-                    src={portrait}
-                    alt="Viktoria Mokina, photographer"
-                    sizes="(max-width: 800px) 85vw, 35vw"
-                />
+                <div className={styles.form__photo}>
+                    <Image
+                        className={styles.form__portrait}
+                        src={portrait}
+                        alt="Viktoria Mokina, photographer"
+                        fill
+                        sizes="(max-width: 480px) 85vw, (max-width: 800px) 420px, 440px"
+                    />
+                </div>
 
                 <div className={styles.form__content}>
-                    <header className={styles.form__header}>
-                        <h2 id={`${id}-title`} className={styles.form__title}>Be in touch</h2>
-                        <p className={styles.form__intro}>
-                            Fill in the form below and I will get back to you within 24 hours.
-                        </p>
-                    </header>
-
                     <form
                         className={styles.form__fields}
                         aria-labelledby={`${id}-title`}

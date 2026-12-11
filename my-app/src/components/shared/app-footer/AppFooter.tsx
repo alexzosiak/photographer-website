@@ -6,7 +6,7 @@ import style from './app-footer.module.scss';
 const socialLinks = [
     {
         label: 'Instagram',
-        href: 'https://www.instagram.com/photographer_dublin/',
+        href: 'https://www.instagram.com/viktoria.mokina',
         Icon: FaInstagram,
     },
     {
@@ -16,7 +16,7 @@ const socialLinks = [
     },
     {
         label: 'Email',
-        href: 'mailto:mokina.viktoria.photo@gmail.com',
+        href: 'mokina.viktoria.photo@gmail.com',
         Icon: HiOutlineMail,
     },
 ];

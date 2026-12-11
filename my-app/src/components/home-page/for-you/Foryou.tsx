@@ -16,7 +16,9 @@ const ForYou = () => {
                         <li className="foryou__content-item">You dream of timeless photographs that bring back every emotion years from now.</li>
                     </ul>
                 </div>
-                <Image src={fox} alt="Fox" className="foryou__img" sizes="(max-width: 428px) calc(100vw - 82px), (max-width: 767px) 346px, (max-width: 1023px) 34vw, 346px"/>
+                <div className="foryou__photo">
+                    <Image src={fox} alt="Fox" className="foryou__img" sizes="(max-width: 428px) calc(100vw - 82px), (max-width: 767px) 346px, (max-width: 1023px) 34vw, 346px"/>
+                </div>
             </div>
         </section>
     );

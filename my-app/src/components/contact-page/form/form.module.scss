@@ -1,26 +1,29 @@
 .form {
-    padding: 60px clamp(20px, 5vw, 100px);
+    padding: 0px 32px 60px 32px;
     color: #22262b;
 
     &__card {
         display: grid;
-        grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
-        align-items: center;
-        gap: clamp(36px, 5vw, 90px);
-        max-width: 1056px;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+        align-items: stretch;
+        gap: clamp(24px, 3vw, 40px);
+        max-width: 1000px;
         margin: 0 auto;
-        padding: clamp(28px, 5vw, 90px);
+        padding: clamp(24px, 3vw, 40px);
         border: 1px solid #dcdfe3;
         background: #fff;
     }
 
+    &__photo {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+        background: #f4f5f6;
+    }
+
     &__portrait {
         display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 3 / 4;
         object-fit: cover;
-        background: #f4f5f6;
     }
 
     &__content {
@@ -28,7 +31,9 @@
     }
 
     &__header {
-        margin-bottom: 40px;
+        max-width: 1000px;
+        margin: 0 auto 32px;
+        text-align: center;
     }
 
     &__title {
@@ -40,7 +45,12 @@
         text-transform: uppercase;
     }
 
-    &__intro,
+    &__intro {
+        color: #606975;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
     &__instructions {
         color: #606975;
         font-size: 11px;
@@ -50,7 +60,7 @@
     &__fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 32px;
+        gap: 20px 24px;
     }
 
     &__instructions,
@@ -60,7 +70,7 @@
     }
 
     &__instructions {
-        margin-bottom: -20px;
+        margin-bottom: -8px;
     }
 
     &__honeypot {
@@ -77,8 +87,8 @@
 
     &__label {
         display: block;
-        margin-bottom: 16px;
-        font-size: 14px;
+        margin-bottom: 8px;
+        font-size: 12px;
         line-height: 1.6;
         letter-spacing: 0.12em;
         text-transform: uppercase;
@@ -88,8 +98,8 @@
         display: block;
         width: 100%;
         min-width: 0;
-        min-height: 4px;
-        padding: 8px 2px 16px;
+        min-height: 40px;
+        padding: 6px 2px 10px;
         border: 0;
         border-bottom: 1px solid #cdd2d9;
         border-radius: 0;
@@ -110,7 +120,7 @@
     }
 
     textarea#{&}__input {
-        min-height: 130px;
+        min-height: 96px;
         resize: vertical;
     }
 
@@ -127,13 +137,13 @@
 
     &__submit {
         justify-self: start;
-        min-height: 12px;
-        padding: 18px 52px;
+        min-height: 44px;
+        padding: 12px 36px;
         border: 1px solid #49515a;
         background: #49515a;
         color: #fff;
         font: inherit;
-        font-size: 16px;
+        font-size: 14px;
         line-height: 1.4;
         letter-spacing: 0.2em;
         text-transform: uppercase;
@@ -207,8 +217,10 @@
             grid-template-columns: minmax(0, 1fr);
         }
 
-        &__portrait {
+        &__photo {
+            width: 100%;
             max-width: 420px;
+            aspect-ratio: 4 / 5;
             justify-self: center;
         }
     }

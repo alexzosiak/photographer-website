@@ -1,8 +1,7 @@
 export const contactSources = [
     'Instagram',
+    'Weddings Online',
     'Google',
-    'Facebook',
     'Friends or family',
-    'Wedding venue or supplier',
     'Other',
 ] as const;

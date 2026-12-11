@@ -6,7 +6,7 @@
     &__container {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 21.6rem);
-        align-items: center;
+        align-items: stretch;
         gap: 2rem;
         width: 100%;
         max-width: 960px;
@@ -38,11 +38,18 @@
         }
     }
 
+    &__photo {
+        position: relative;
+        min-width: 0;
+    }
+
     &__img {
+        position: absolute;
+        inset: 0;
         display: block;
         width: 100%;
-        max-width: 21.6rem;
-        height: auto;
+        height: 100%;
+        object-fit: cover;
     }
 
     @media (max-width: 767px) {
@@ -52,8 +59,15 @@
             padding: 1.25rem;
         }
 
-        &__img {
+        &__photo {
+            width: 100%;
+            max-width: 21.6rem;
             justify-self: center;
+        }
+
+        &__img {
+            position: static;
+            height: auto;
         }
     }
 

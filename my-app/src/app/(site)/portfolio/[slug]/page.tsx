@@ -68,16 +68,14 @@ export default async function SingleGalleryPage({ params }: GalleryPageProps) {
 
     return (
         <section className={styles.page} aria-labelledby="gallery-title">
-            <Link href="/portfolio" className={styles.backLink}>
-                Back to all galleries
-            </Link>
+
 
             <div className={styles.header}>
                 <h1 id="gallery-title" className={styles.title}>
                     {gallery.title}
                 </h1>
                 <p className={styles.count}>
-                    {photos.length} {photos.length === 1 ? 'photo' : 'photos'}
+                    {photos.length === 0 ? ' ' : 'This gallery brings together selected moments from each stage of the wedding day, rather than showing a full chronological timeline. '}
                 </p>
             </div>
 

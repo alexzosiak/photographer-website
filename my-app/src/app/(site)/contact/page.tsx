@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Form from '@/components/contact-page/form/Form';
+import ContactSection from '@/components/contact-page/contact-section/ContactSection';
+import Devider from '@/components/shared/devider/Devider';
 
 const packageMessages: Record<string, string> = {
     mini: 'Hi Viktoria! We would love to inquire about availability for the Wedding MINI (160 €) package.',
@@ -40,6 +42,8 @@ const Contact = async ({
     const minDate = `${datePart('year')}-${datePart('month')}-${datePart('day')}`;
     return (
         <>
+            <ContactSection />
+            <Devider />
             <Form
                 key={selectedPackage}
                 initialMessage={initialMessage}
