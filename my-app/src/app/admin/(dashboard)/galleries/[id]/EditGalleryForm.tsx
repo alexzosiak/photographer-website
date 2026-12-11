@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import styles from './page.module.scss';
 import type { Photo } from './SortablePhotos';
+import { GALLERY_SLUG_PATTERN, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
 import { preparePhotoUpload } from '@/lib/prepare-photo-upload';
 import { readAdminApiResponse } from '@/lib/admin-api-response';
 
@@ -141,6 +142,10 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
                     <input
                         className={styles.input}
                         value={slug}
+                        required
+                        maxLength={120}
+                        pattern={GALLERY_SLUG_PATTERN}
+                        title={GALLERY_SLUG_MESSAGE}
                         onChange={(event) => setSlug(event.target.value)}
                     />
                 </label>

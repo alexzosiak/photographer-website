@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { deleteR2Keys } from '@/lib/r2';
 import { getGalleryById } from '@/lib/galleries';
+import { isValidGallerySlug, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -29,6 +30,9 @@ export async function PATCH(request: Request, { params }: Context) {
         const { title, slug, coverKey, photos } = await request.json();
         if (typeof title !== 'string' || !title.trim() || typeof slug !== 'string' || !slug.trim()) {
             return NextResponse.json({ error: 'Title and slug are required' }, { status: 400 });
+        }
+        if (!isValidGallerySlug(slug)) {
+            return NextResponse.json({ error: GALLERY_SLUG_MESSAGE }, { status: 400 });
         }
         if (photos !== undefined && (!Array.isArray(photos) || photos.some((photo) =>
             !photo || typeof photo.id !== 'string' ||

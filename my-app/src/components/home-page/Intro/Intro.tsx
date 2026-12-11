@@ -30,7 +30,6 @@ const Intro = async () => {
                             src={`${publicUrl}/${photo.image_key}`}
                             alt={photo.alt}
                             fill
-                            unoptimized
                             sizes={imageSizes}
                             className="intro__image"
                         />

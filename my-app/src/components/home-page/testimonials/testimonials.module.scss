@@ -35,6 +35,17 @@
     position: relative;
 }
 
+.rotationButton {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #646d77;
+    background: #fff;
+    color: #1f2328;
+    font-size: 12px;
+    cursor: pointer;
+    &:focus-visible { outline: 2px solid #646d77; outline-offset: 3px; }
+}
+
 .arrow {
     position: absolute;
     top: 50%;
@@ -168,7 +179,11 @@
 
 @media (max-width: 767px) {
     .testimonials { padding: 0 32px; }
-    .arrow { display: none; }
+    .slider { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .panel { grid-column: 1 / -1; grid-row: 1; }
+    .arrow { position: static; transform: none; width: 44px; border: 1px solid #e2e5e9; }
+    .arrowPrevious { grid-column: 1; justify-self: end; }
+    .arrowNext { grid-column: 2; justify-self: start; }
     .header {
         flex-wrap: wrap;
         align-items: center;

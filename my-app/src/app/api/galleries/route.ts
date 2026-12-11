@@ -2,6 +2,7 @@ import { authorizeAdminRequest } from '@/lib/adminAuth';
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { getGalleries } from '@/lib/galleries';
+import { isValidGallerySlug, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
 
 export async function GET() {
     try {
@@ -26,11 +27,14 @@ export async function POST(request: Request) {
 
         const { title, slug, coverKey } = body;
 
-        if (!title || !slug) {
+        if (typeof title !== 'string' || !title.trim()) {
             return NextResponse.json(
                 { error: 'Title and slug are required' },
                 { status: 400 },
             );
+        }
+        if (!isValidGallerySlug(slug)) {
+            return NextResponse.json({ error: GALLERY_SLUG_MESSAGE }, { status: 400 });
         }
 
         const galleryResult = await pool.query(
@@ -39,7 +43,7 @@ export async function POST(request: Request) {
         VALUES ($1, $2, $3)
         RETURNING *
       `,
-            [title, slug, coverKey || null],
+            [title.trim(), slug, coverKey || null],
         );
 
         const gallery = galleryResult.rows[0];

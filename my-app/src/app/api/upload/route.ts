@@ -5,6 +5,7 @@ import { deleteR2Keys, r2 } from '@/lib/r2';
 import { pool } from '@/lib/db';
 import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
+import { isValidGallerySlug, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
 import { createPhotoVariants, getPhotoVariantKeys, PHOTO_CACHE_CONTROL } from '@/lib/photo-variants';
 
 export const runtime = 'nodejs';
@@ -44,8 +45,8 @@ export async function POST(request: Request) {
             }
         } else {
             const value = formData.get('slug');
-            if (typeof value !== 'string' || !value.trim() || /[/\\]/.test(value)) {
-                return NextResponse.json({ error: 'A valid gallery slug is required' }, { status: 400 });
+            if (!isValidGallerySlug(value)) {
+                return NextResponse.json({ error: GALLERY_SLUG_MESSAGE }, { status: 400 });
             }
             slug = value.trim();
         }

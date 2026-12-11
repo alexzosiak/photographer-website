@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { GALLERY_SLUG_PATTERN, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
 import { preparePhotoUpload } from '@/lib/prepare-photo-upload';
 import { readAdminApiResponse } from '@/lib/admin-api-response';
 import styles from './page.module.scss';
@@ -74,6 +75,10 @@ export default function NewGalleryPage() {
                         className={styles.input}
                         disabled={isSaving}
                         value={slug}
+                        required
+                        maxLength={120}
+                        pattern={GALLERY_SLUG_PATTERN}
+                        title={GALLERY_SLUG_MESSAGE}
                         onChange={(event) => setSlug(event.target.value)}
                         placeholder="family-session"
                     />

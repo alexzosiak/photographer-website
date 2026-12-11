@@ -37,6 +37,7 @@ test('SMTP failures log diagnostic codes without visitor details or credentials'
     process.env.SMTP_APP_PASSWORD = 'private-test-password';
     console.error = (...args) => logs.push(args);
     const { POST } = load('src/app/api/contact/route.ts', {
+        '@/lib/contact-rate-limit': { consumeContactAttempt: async () => 0 },
         nodemailer: {
             createTransport: () => ({
                 sendMail: async () => { throw Object.assign(new Error('Private visitor details'), {
@@ -72,6 +73,7 @@ test('contact enquiries include every selected source in the email and reject in
     process.env.SMTP_APP_PASSWORD = 'test-password';
     const sent = [];
     const { POST } = load('src/app/api/contact/route.ts', {
+        '@/lib/contact-rate-limit': { consumeContactAttempt: async () => 0 },
         nodemailer: {
             createTransport: () => ({
                 sendMail: async (mail) => {

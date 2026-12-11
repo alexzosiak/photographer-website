@@ -10,14 +10,24 @@ type Props = { testimonials: Testimonial[]; publicUrl: string };
 
 export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
     const [activeIndex, setActiveIndex] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const [hovered, setHovered] = useState(false);
+    const [reducedMotion, setReducedMotion] = useState(false);
     const touchStart = useRef<{ x: number; y: number } | null>(null);
     const id = useId();
     const index = testimonials.length ? activeIndex % testimonials.length : 0;
 
     useEffect(() => {
+        const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const update = () => setReducedMotion(media.matches);
+        update();
+        media.addEventListener('change', update);
+        return () => media.removeEventListener('change', update);
+    }, []);
+
+    useEffect(() => {
         if (
-            testimonials.length < 2 ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            testimonials.length < 2 || paused || hovered || reducedMotion
         )
             return;
         const interval = window.setInterval(() => {
@@ -25,11 +35,12 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
             setActiveIndex((current) => (current + 1) % testimonials.length);
         }, 7000);
         return () => window.clearInterval(interval);
-    }, [testimonials.length, activeIndex]);
+    }, [testimonials.length, activeIndex, paused, hovered, reducedMotion]);
 
     if (testimonials.length === 0) return null;
 
     const move = (direction: number) => {
+        setPaused(true);
         setActiveIndex((current) => (current + direction + testimonials.length) % testimonials.length);
     };
 
@@ -58,6 +69,11 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
             className={styles.testimonials}
             aria-labelledby={`${id}-title`}
             aria-roledescription="carousel"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocusCapture={(event) => {
+                if (!(event.target instanceof Element && event.target.closest('[data-rotation-control]'))) setPaused(true);
+            }}
         >
             <div className={styles.header}>
                 <div>
@@ -66,6 +82,17 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                         Testimonials
                     </h2>
                 </div>
+                {testimonials.length > 1 && !reducedMotion && (
+                    <button
+                        type="button"
+                        className={styles.rotationButton}
+                        data-rotation-control
+                        onClick={() => setPaused((current) => !current)}
+                        aria-controls={`${id}-panel`}
+                    >
+                        {paused ? 'Play slideshow' : 'Pause slideshow'}
+                    </button>
+                )}
             </div>
             <div className={styles.slider}>
                 {testimonials.length > 1 && (
@@ -82,7 +109,7 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                 <div
                     id={`${id}-panel`}
                     className={styles.panel}
-                    aria-live="off"
+                    aria-live={paused || reducedMotion ? 'polite' : 'off'}
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}
                     onTouchCancel={() => { touchStart.current = null; }}
@@ -102,7 +129,6 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                             alt={testimonial.name}
                             width={testimonial.width}
                             height={testimonial.height}
-                            unoptimized
                             className={styles.image}
                             sizes="(max-width: 767px) calc(100vw - 94px), (max-width: 1023px) 34vw, 320px"
                         />

@@ -295,3 +295,37 @@ Until it is configured, the page emits its title, description, and social text,
 but omits the canonical URL, Open Graph URL, and share image rather than
 publishing a made-up domain or localhost address. With `SITE_URL`, relative
 image URLs resolve against that origin and the large-image card is enabled.
+
+## Launch readiness improvements
+
+Gallery slugs must be 1–120 characters using lowercase ASCII letters, numbers,
+and single hyphens between words (for example `anna-john`). Creation, editing,
+and cover uploads enforce the same rule. Existing albums and stored keys are
+not rewritten.
+
+Contact emails use a shared PostgreSQL quota: up to 3 attempts per normalized
+email address and 30 total attempts per 15-minute window. Reservations are atomic
+across server instances; rejected requests return HTTP 429 with `Retry-After`.
+The limiter stores SHA-256 email hashes, counters and expiry times, and removes
+expired buckets on successful reservations. It does not store raw addresses or IPs.
+The small `contact_rate_limits` table is created automatically on first use;
+the application database role needs CREATE permission in its schema. If the quota
+store is unavailable, the form preserves entered details and returns HTTP 503
+without attempting email delivery. Failed SMTP attempts still consume quota.
+
+Intro and testimonial images now use responsive Next.js image optimization with
+the configured R2 public origin. Set `R2_PUBLIC_URL` or
+`NEXT_PUBLIC_R2_PUBLIC_URL` before building and redeploy after changing it.
+Existing R2 images work without reuploading. The hero uses a 264 KB WebP asset.
+
+The mobile menu confines focus, makes background content inert while open,
+restores focus on close and releases the background on desktop resize.
+Testimonials support pause/play and pause on reading interaction; manual controls
+remain visible on mobile and work with reduced motion enabled.
+
+The legacy photo reorder endpoint now validates its input, locks photo rows,
+rejects missing photos or mixed albums, and commits or rolls back using one
+checked-out PostgreSQL connection.
+
+Run `node --test tests/launch-readiness.test.cjs` for slug validation, shared
+contact quotas, throttling responses, and reorder commit/rollback regressions.

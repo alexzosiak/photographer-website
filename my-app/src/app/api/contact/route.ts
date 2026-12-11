@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { contactSources } from '@/lib/contact-sources';
+import { consumeContactAttempt } from '@/lib/contact-rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -118,6 +119,19 @@ export async function POST(request: Request) {
     const password = process.env.SMTP_APP_PASSWORD?.replace(/\s/g, '');
     if (!password) {
         console.error('Contact email is not configured: SMTP_APP_PASSWORD is missing.');
+        return NextResponse.json({ error: unavailable }, { status: 503 });
+    }
+
+    try {
+        const retryAfter = await consumeContactAttempt(values.email);
+        if (retryAfter) {
+            return NextResponse.json({ error: 'Too many enquiries. Please try again later or contact me on Instagram.' }, {
+                status: 429,
+                headers: { 'Retry-After': String(retryAfter), 'Cache-Control': 'no-store' },
+            });
+        }
+    } catch {
+        console.error('Contact rate limiter is unavailable.');
         return NextResponse.json({ error: unavailable }, { status: 503 });
     }
 
