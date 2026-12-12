@@ -183,6 +183,14 @@ WebP, видалення EXIF/XMP, маленькі фото й обкладин
 
 ## Поточна тестова адреса
 
+Додатково підключені custom domains `viktoriamokina.com` та
+`www.viktoriamokina.com`, зафіксовані в `wrangler.jsonc` для наступних deploy.
+`cloudflare-worker.mjs` обгортає згенерований OpenNext Worker: запити до точного
+hostname `www.viktoriamokina.com` повертають 301 на HTTPS-адресу без `www`,
+зберігаючи шлях і query string. Інші запити передаються OpenNext без змін.
+Окреме правило в Cloudflare Rules для цього перенаправлення не потрібне.
+Production `SITE_URL`, індексація та аналітика налаштовуються окремо від routing.
+
 `https://viktoria-mokina-photography.viktoria-mokina.workers.dev`
 
 Для тесту `.env.cloudflare.local` і runtime secrets містять `SITE_NOINDEX=true`:

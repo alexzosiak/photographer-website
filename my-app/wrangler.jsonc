@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "viktoria-mokina-photography",
-  "main": ".open-next/worker.js",
+  "main": "cloudflare-worker.mjs",
   "compatibility_date": "2026-12-11",
   "compatibility_flags": [
     "nodejs_compat",
@@ -28,5 +28,9 @@
     "enabled": true
   },
   "account_id": "0d84540a5c0180edd9c820df8e76b544",
-  "workers_dev": true
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "viktoriamokina.com", "custom_domain": true },
+    { "pattern": "www.viktoriamokina.com", "custom_domain": true }
+  ]
 }
