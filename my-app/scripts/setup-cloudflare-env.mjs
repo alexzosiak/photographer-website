@@ -16,6 +16,6 @@ const keys = [
     'CONTACT_EMAIL_FROM', 'CLOUDFLARE_WEB_ANALYTICS_TOKEN',
 ];
 const content = keys.filter((key) => values[key]).map((key) => `${key}=${JSON.stringify(values[key])}`);
-content.push(`CONTACT_EMAIL_PROVIDER=${JSON.stringify(values.CONTACT_EMAIL_PROVIDER || 'resend')}`);
+content.push(`CONTACT_EMAIL_PROVIDER=${JSON.stringify(values.CONTACT_EMAIL_PROVIDER || 'smtp')}`);
 writeFileSync('.dev.vars', content.join('\n') + '\n', { mode: 0o600 });
 console.log('Prepared ignored .dev.vars for local Cloudflare preview. Secret values were not printed.');

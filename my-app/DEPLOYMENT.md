@@ -47,22 +47,30 @@ runtime bindings. Не використовуйте напряму `opennextjs-c
 
 ## Пошта Cloudflare
 
-У локальному Workers runtime Gmail SMTP не пройшов перевірку. Тому за
-замовчуванням Cloudflare використовує Resend HTTPS, а Vercel — попередній SMTP.
-У `.dev.vars`, а згодом у Worker secrets потрібно встановити:
+Gmail працює на обох платформах. На Vercel використовується звичайний Nodemailer,
+на Cloudflare — той самий Nodemailer із native `cloudflare:sockets` TLS-з'єднанням
+до `smtp.gmail.com:465`. Це обходить проблему Node DNS/IPv6 у Workers. TLS
+увімкнений завжди, перевірка сертифіката не вимикається. SMTP-протокол,
+MIME-кодування та заголовки залишаються в Nodemailer.
+
+Для Cloudflare runtime secrets потрібні:
 
 ```dotenv
-CONTACT_EMAIL_PROVIDER=resend
-RESEND_API_KEY=<ключ Resend>
-CONTACT_EMAIL_FROM=Viktoria Mokina <hello@your-verified-domain.ie>
+CONTACT_EMAIL_PROVIDER=smtp
+SMTP_USER=<поточна Gmail-адреса>
+SMTP_APP_PASSWORD=<поточний Gmail App Password>
 CONTACT_EMAIL_TO=<адреса отримувача>
 ```
 
-Домен відправника має бути підтверджений у Resend. Підставте власні значення;
-не використовуйте адресу прикладу. За відсутності конфігурації форма зберігає
-введений текст і повідомляє про неможливість відправлення. HTTP 200 повертається
-лише після прийняття листа провайдером. Спроби відправки обмежені спільною БД.
-Для Vercel SMTP нічого додавати не потрібно. За бажанням Resend можна вибрати й там.
+Це ті самі облікові дані, що вже працюють на Vercel. Новий поштовий акаунт або
+власний домен для цього не потрібні. Для авторизації використовується App Password,
+а не звичайний пароль Google. Логи не містять паролів або тексту звернень.
+
+Resend HTTPS залишається необов'язковою альтернативою на обох платформах:
+`CONTACT_EMAIL_PROVIDER=resend`, `RESEND_API_KEY` та `CONTACT_EMAIL_FROM`
+з підтвердженого домену. Без потрібної конфігурації форма зберігає введений текст
+і повідомляє про неможливість відправлення. HTTP 200 повертається лише після
+прийняття листа провайдером. Спроби відправки обмежені спільною БД.
 
 ## Аналітика Cloudflare
 

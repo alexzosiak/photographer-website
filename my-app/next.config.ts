@@ -8,6 +8,7 @@ const platformAliases: Record<string, string> = cloudflare ? {
   '@/lib/image-processing': './src/lib/platform/images.cloudflare.ts',
   '@/lib/db': './src/lib/platform/db.cloudflare.ts',
   '@/lib/admin-login-limit': './src/lib/platform/admin-login-limit.cloudflare.ts',
+  '@/lib/contact-transport': './src/lib/platform/contact-transport.cloudflare.ts',
 } : {};
 
 const nextConfig: NextConfig = {

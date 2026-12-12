@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import { createContactTransport } from '@/lib/contact-transport';
 import { contactSources } from '@/lib/contact-sources';
 import { consumeContactAttempt } from '@/lib/contact-rate-limit';
 
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     const recipient = process.env.CONTACT_EMAIL_TO?.trim() || defaultRecipient;
     const user = process.env.SMTP_USER?.trim() || defaultRecipient;
     const password = process.env.SMTP_APP_PASSWORD?.replace(/\s/g, '');
-    const provider = process.env.CONTACT_EMAIL_PROVIDER || (process.env.DEPLOY_TARGET === 'cloudflare' ? 'resend' : 'smtp');
+    const provider = process.env.CONTACT_EMAIL_PROVIDER || 'smtp';
     if (!['smtp', 'resend'].includes(provider)) return NextResponse.json({ error: unavailable }, { status: 503 });
     if (provider === 'resend' && (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL_FROM)) {
         console.error('Contact email is not configured for HTTPS delivery.');
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
         }
     }
 
-    const transport = nodemailer.createTransport({
+    const transport = createContactTransport({
         service: 'gmail',
         auth: { user, pass: password },
         connectionTimeout: 10000,
