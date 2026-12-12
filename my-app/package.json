@@ -19,7 +19,8 @@
     "deploy:cloudflare": "npm run build:cloudflare && node scripts/cloudflare.mjs deploy",
     "check:cloudflare": "node scripts/check-cloudflare-bundle.mjs",
     "test": "node --test tests/*.test.cjs tests/*.test.mjs 'src/app/(site)/portfolio/justified-layout.test.cjs'",
-    "setup:cloudflare": "node scripts/setup-cloudflare-env.mjs"
+    "setup:cloudflare": "node scripts/setup-cloudflare-env.mjs",
+    "deploy:cloudflare:ci": "node scripts/cloudflare.mjs deploy"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1034.0",

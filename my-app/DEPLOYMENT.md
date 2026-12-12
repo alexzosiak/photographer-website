@@ -133,3 +133,38 @@ WebP, видалення EXIF/XMP, маленькі фото й обкладин
 відповіді отримують `X-Robots-Tag: noindex, nofollow`. Перед запуском на основному
 домені встановіть правильний `SITE_URL`, приберіть цей прапорець і перебудуйте сайт.
 Збірка виключає `.DS_Store` та локальні env-файли з публічних assets.
+
+## Автоматичний деплой із GitHub (Workers Builds)
+
+Підключайте існуючий Worker `viktoria-mokina-photography`, без створення нового.
+У Settings → Build(s) → Connect виберіть:
+
+| Поле | Значення |
+| --- | --- |
+| Repository | `alexzosiak/photographer-website` |
+| Production branch | `feature/cloudflare` |
+| Root directory | `my-app` |
+| Build command | `npm run build:cloudflare` |
+| Deploy command | `npm run deploy:cloudflare:ci` |
+| Non-production / Preview builds | Вимкнені |
+| Node.js | 24 (`.nvmrc`; за потреби `NODE_VERSION=24.13.0`) |
+
+У Cloudflare слово Production тут означає гілку для цього Worker —
+воно не змінює `main` чи налаштування Vercel.
+
+Cloudflare встановлює залежності перед build. Не використовуйте звичайний
+`npm run build` для Worker. Deploy-команда CI не повторює збірку; ручна команда
+`npm run deploy:cloudflare` і далі виконує обидва кроки.
+
+`cloudflare.build.json` містить лише публічні адреси сайту/R2 та прапорець
+індексації. Завдяки цьому збірка з чистого Git checkout не потребує `.env.local`,
+`.env.cloudflare.local` чи `.dev.vars`. Build variables у Cloudflare можуть
+перевизначити ці значення. Neon, R2 keys, пароль адмінки та інші runtime-секрети
+залишаються в уже налаштованому Worker; їх не потрібно копіювати в Git або
+Build variables. Після зміни основного домену оновіть public build defaults
+і runtime `SITE_URL` разом.
+
+Для GitHub-підключення потрібен одноразовий дозвіл Cloudflare GitHub App
+на цей репозиторій. Звичайний OAuth-вхід Wrangler не має дозволу
+Workers Builds Configuration, тому первинне підключення може вимагати дії
+користувача в панелі Cloudflare.
