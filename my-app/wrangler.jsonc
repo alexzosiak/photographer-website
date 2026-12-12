@@ -21,7 +21,8 @@
     "binding": "IMAGES"
   },
   "vars": {
-    "DEPLOY_TARGET": "cloudflare"
+    "DEPLOY_TARGET": "cloudflare",
+    "CLOUDFLARE_ACCOUNT_ID": "0d84540a5c0180edd9c820df8e76b544"
   },
   "observability": {
     "enabled": true

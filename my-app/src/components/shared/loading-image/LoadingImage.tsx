@@ -8,18 +8,21 @@ type Props = ImgHTMLAttributes<HTMLImageElement> & {
     src: string;
     alt: string;
     wrapperClassName?: string;
+    cropLandscape?: boolean;
 };
 
-function ImageWithState({ wrapperClassName = '', className = '', onLoad, onError, alt, ...props }: Props) {
+function ImageWithState({ wrapperClassName = '', className = '', onLoad, onError, alt, cropLandscape = false, style, ...props }: Props) {
     const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+    const [landscape, setLandscape] = useState(false);
     const imageRef = useRef<HTMLImageElement>(null);
 
     useEffect(() => {
         const image = imageRef.current;
         if (image?.complete) {
             setStatus(image.naturalWidth > 0 ? 'loaded' : 'error');
+            if (cropLandscape) setLandscape(image.naturalWidth > image.naturalHeight);
         }
-    }, []);
+    }, [cropLandscape]);
 
     return (
         <div className={`${styles.frame} ${wrapperClassName}`} data-state={status} aria-busy={status === 'loading'}>
@@ -29,7 +32,9 @@ function ImageWithState({ wrapperClassName = '', className = '', onLoad, onError
                 ref={imageRef}
                 alt={alt}
                 className={`${styles.image} ${className}`}
+                style={{ ...style, ...(cropLandscape && landscape ? { objectFit: 'cover' } : {}) }}
                 onLoad={(event) => {
+                    if (cropLandscape) setLandscape(event.currentTarget.naturalWidth > event.currentTarget.naturalHeight);
                     setStatus('loaded');
                     onLoad?.(event);
                 }}

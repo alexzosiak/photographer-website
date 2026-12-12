@@ -118,14 +118,14 @@ test('missing galleries, malformed IDs and empty files do not upload files', asy
     assert.equal(invalid.puts.length, 0);
 });
 
-test('covers remain a single optimized image without an album photo record', async () => {
+test('covers preserve the full image and proportions without an album photo record', async () => {
     const h = uploadHarness();
     const response = await h.route.POST(await request({ type: 'cover' }));
     assert.equal(response.status, 200);
     assert.equal(h.puts.length, 1);
     assert.match((await response.json()).key, /^covers\/story\/[^/]+\.webp$/);
     const metadata = await sharp(h.puts[0].Body).metadata();
-    assert.deepEqual([metadata.width, metadata.height, metadata.format], [1200, 1200, 'webp']);
+    assert.deepEqual([metadata.width, metadata.height, metadata.format], [800, 1200, 'webp']);
     assert.equal(h.inserts.length, 0);
 });
 
@@ -227,13 +227,16 @@ for (const [file, params, getter] of [
     });
 }
 
-function gallerySaveHarness({ updatedCount = 2 } = {}) {
+function gallerySaveHarness({ updatedCount = 2, previousCoverKey = null, savedSlug = 'wedding' } = {}) {
     const calls = [];
+    const deletedKeys = [];
+    const events = [];
     let released = false;
     const client = {
         query: async (sql, values) => {
             calls.push({ sql, values });
-            if (sql.includes('SELECT cover_key')) return { rows: [{ cover_key: null }] };
+            events.push(sql);
+            if (sql.includes('SELECT cover_key')) return { rows: [{ cover_key: previousCoverKey, slug: savedSlug }] };
             if (sql.includes('UPDATE galleries')) return { rows: [{ id: galleryId }] };
             if (sql.includes('UPDATE photos')) return { rowCount: updatedCount, rows: [] };
             return { rows: [] };
@@ -243,14 +246,14 @@ function gallerySaveHarness({ updatedCount = 2 } = {}) {
     const route = load('src/app/api/admin/galleries/[id]/route.ts', {
         '@/lib/adminAuth': { authorizeAdminRequest: async () => null },
         '@/lib/db': { pool: { connect: async () => client } },
-        '@/lib/r2': {},
+        '@/lib/r2': { deleteR2Keys: async keys => { events.push('delete-cover'); deletedKeys.push(...keys); } },
         '@/lib/galleries': {},
     });
     return {
-        calls, isReleased: () => released,
-        save: (photos) => route.PATCH(new Request('https://photo.example', {
+        calls, events, deletedKeys, isReleased: () => released,
+        save: (photos, coverKey = null, slug = 'wedding') => route.PATCH(new Request('https://photo.example', {
             method: 'PATCH',
-            body: JSON.stringify({ title: 'Wedding', slug: 'wedding', coverKey: null, photos }),
+            body: JSON.stringify({ title: 'Wedding', slug, coverKey, photos }),
         }), { params: Promise.resolve({ id: galleryId }) }),
     };
 }
@@ -290,4 +293,37 @@ test('gallery save rejects invalid or duplicate photo changes before database wr
         assert.equal((await harness.save(photos)).status, 400);
         assert.deepEqual(harness.calls, []);
     }
+});
+
+test('removing a cover commits its empty reference before deleting only the old cover file', async () => {
+    const harness = gallerySaveHarness({ previousCoverKey: 'covers/wedding/old.webp' });
+    assert.equal((await harness.save(undefined)).status, 200);
+    const update = harness.calls.find(({ sql }) => sql.includes('UPDATE galleries'));
+    assert.equal(update.values[2], null);
+    assert.deepEqual(harness.deletedKeys, ['covers/wedding/old.webp']);
+    assert.ok(harness.events.indexOf('COMMIT') < harness.events.indexOf('delete-cover'));
+    assert.ok(!harness.calls.some(({ sql }) => /UPDATE photos|DELETE FROM/.test(sql)));
+});
+
+test('a failed gallery save preserves its existing cover file', async () => {
+    const harness = gallerySaveHarness({ previousCoverKey: 'covers/wedding/old.webp', updatedCount: 1 });
+    assert.equal((await harness.save(photoChanges)).status, 409);
+    assert.deepEqual(harness.deletedKeys, []);
+    assert.ok(harness.events.includes('ROLLBACK'));
+});
+
+test('cover removal preserves an existing mixed-case album address', async () => {
+    const harness = gallerySaveHarness({ previousCoverKey: 'covers/old.webp', savedSlug: 'Kate-and-Yuriy' });
+    assert.equal((await harness.save(undefined, null, 'Kate-and-Yuriy')).status, 200);
+    const update = harness.calls.find(({ sql }) => sql.includes('UPDATE galleries'));
+    assert.equal(update.values[1], 'Kate-and-Yuriy');
+    assert.deepEqual(harness.deletedKeys, ['covers/old.webp']);
+});
+
+test('editing cannot assign a new mixed-case album address or remove its cover on failure', async () => {
+    const harness = gallerySaveHarness({ previousCoverKey: 'covers/old.webp' });
+    assert.equal((await harness.save(undefined, null, 'ABC')).status, 400);
+    assert.ok(!harness.calls.some(({ sql }) => sql.includes('UPDATE galleries')));
+    assert.deepEqual(harness.deletedKeys, []);
+    assert.ok(harness.events.includes('ROLLBACK'));
 });

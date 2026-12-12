@@ -21,6 +21,7 @@ export default function GalleryList({ galleries }: Props) {
                             {gallery.coverUrl ? (
                                 <LoadingImage
                                     className={styles.cover}
+                                    cropLandscape
                                     src={gallery.coverUrl}
                                     alt=""
                                     width={720}

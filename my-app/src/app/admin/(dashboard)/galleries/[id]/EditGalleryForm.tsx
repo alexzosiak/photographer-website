@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './page.module.scss';
 import type { Photo } from './SortablePhotos';
 import { GALLERY_SLUG_PATTERN, GALLERY_SLUG_MESSAGE } from '@/lib/gallery-slug';
@@ -29,6 +29,23 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
     const [slug, setSlug] = useState(gallery.slug);
     const [coverKey, setCoverKey] = useState(gallery.cover_key || '');
     const [coverFile, setCoverFile] = useState<File | null>(null);
+    const [savedCoverKey, setSavedCoverKey] = useState(gallery.cover_key || '');
+    const [coverFilePreview, setCoverFilePreview] = useState('');
+    const coverInput = useRef<HTMLInputElement>(null);
+    const coverPreview = coverFilePreview || (coverKey ? `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${coverKey}` : '');
+
+    useEffect(() => {
+        if (!coverFile) { setCoverFilePreview(''); return; }
+        const url = URL.createObjectURL(coverFile);
+        setCoverFilePreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [coverFile]);
+
+    function clearCoverFile() {
+        setCoverFile(null);
+        setCoverFilePreview('');
+        if (coverInput.current) coverInput.current.value = '';
+    }
 
     const [isPhotoUploading, setIsPhotoUploading] = useState(false);
 
@@ -70,7 +87,7 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
                 const formData = new FormData();
 
                 formData.append('file', await preparePhotoUpload(coverFile));
-                formData.append('slug', currentSlug);
+                formData.append('slug', currentSlug.toLowerCase());
                 formData.append('type', 'cover');
 
                 const uploadRes = await fetch('/api/upload', {
@@ -98,6 +115,9 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
             });
 
             await readAdminApiResponse(res);
+
+            setSavedCoverKey(nextCoverKey);
+            clearCoverFile();
 
             router.refresh();
         } catch (error) {
@@ -144,7 +164,7 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
                         value={slug}
                         required
                         maxLength={120}
-                        pattern={GALLERY_SLUG_PATTERN}
+                        pattern={slug === gallery.slug ? undefined : GALLERY_SLUG_PATTERN}
                         title={GALLERY_SLUG_MESSAGE}
                         onChange={(event) => setSlug(event.target.value)}
                     />
@@ -160,24 +180,40 @@ export default function EditGalleryForm({ gallery, photos, isSaving, onSavingCha
                     </p>
                 </div>
 
-                {coverKey && (
+                {coverPreview ? (
                     <img
                         className={styles.coverPreview}
-                        src={`${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${coverKey}`}
+                        src={coverPreview}
                         alt={title}
                         width={160}
-                        height={200}
+                        height={240}
                     />
-                )}
+                ) : <div className={styles.coverPlaceholder}>No cover</div>}
 
-                <input
-                    className={styles.fileInput}
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => {
-                        setCoverFile(event.target.files?.[0] || null);
-                    }}
-                />
+                <div className={styles.coverControls}>
+                    <input
+                        ref={coverInput}
+                        aria-label="Choose cover image"
+                        className={styles.fileInput}
+                        type="file"
+                        accept="image/*"
+                        disabled={isSaving || isPhotoUploading}
+                        onChange={(event) => {
+                            setCoverFile(event.target.files?.[0] || null);
+                        }}
+                    />
+                    {(coverKey || coverFile) && <button
+                        type="button"
+                        className={styles.dangerButton}
+                        disabled={isSaving || isPhotoUploading}
+                        onClick={() => { setCoverKey(''); clearCoverFile(); }}
+                    >Remove cover</button>}
+                    {!coverKey && !coverFile && savedCoverKey && <>
+                        <p role="status">The cover will be removed when you save changes.</p>
+                        <button type="button" className={styles.undoCover} disabled={isSaving || isPhotoUploading}
+                            onClick={() => setCoverKey(savedCoverKey)}>Undo removal</button>
+                    </>}
+                </div>
             </div>
         </form>
     );

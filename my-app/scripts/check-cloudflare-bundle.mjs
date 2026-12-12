@@ -20,6 +20,10 @@ for (const filename of metas) {
     }
 }
 const compiledEnv = readFileSync('.open-next/cloudflare/next-env.mjs', 'utf8');
+const handler = readFileSync('.open-next/server-functions/default/handler.mjs', 'utf8');
+if (/require\s*\(\s*['"]cloudflare:sockets['"]/.test(handler)) {
+    throw new Error('Workers sockets must use a native import; CommonJS require is unsupported');
+}
 if (!/^export const production = \{\};\s+export const development = \{\};\s+export const test = \{\};\s*$/.test(compiledEnv)) {
     throw new Error('Cloudflare artifact contains embedded environment values; rebuild using npm run build:cloudflare');
 }

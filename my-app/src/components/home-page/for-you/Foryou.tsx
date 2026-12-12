@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Vika from '../../../../public/contact/201.jpg';
+import Vika from '../../../../public/contact/202.jpg';
 import './foryou.scss';
 
 const ForYou = () => {

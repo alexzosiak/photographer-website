@@ -155,15 +155,22 @@
   line-height: 1.4;
 }
 
-.coverPreview {
+.coverPreview,
+.coverPlaceholder {
   display: block;
   width: 160px;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2 / 3;
   height: auto;
   border-radius: 6px;
   background: #e9e2d8;
-  object-fit: cover;
+  object-fit: contain;
 }
+
+.coverPlaceholder { display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.coverControls { display: grid; justify-items: start; gap: 12px; min-width: 0; }
+.coverControls .fileInput { width: 100%; min-width: 0; }
+.coverControls .dangerButton { margin-top: 0; }
+.undoCover { min-height: 40px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; font: inherit; font-size: 12px; cursor: pointer; }
 
 .fileInput {
   padding: 9px;
@@ -300,7 +307,7 @@
     grid-template-columns: minmax(0, 1fr) 160px;
   }
 
-  .coverField > .fileInput {
+  .coverField > .coverControls {
     grid-column: 1 / -1;
   }
 

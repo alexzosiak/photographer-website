@@ -123,7 +123,15 @@ use display versions. Store camera originals separately if needed.
 `POST /api/upload` with `type=photo`, `galleryId`, and `file` creates both
 versions and saves the photo record in one request. It attempts to remove
 both files if an upload or database insert fails. Covers remain separate
-1200px square WebP images, uploaded with `type=cover` and `slug`.
+proportional WebP images with a longest edge up to 1200px, uploaded with
+`type=cover` and `slug`. Public Intro photos, testimonials and portfolio covers
+fit fully inside their existing frames without cropping, except landscape photos,
+which fill the same frames with cropping. Older covers that were
+saved as cropped squares need to be uploaded again from the uncropped source.
+In the album editor, **Remove cover** stages removal; **Undo removal** restores
+it before saving. **Save changes** publishes the removal and then deletes the old
+cover file. Selecting a replacement previews it before saving. Album photos are
+preserved when removing or replacing a cover.
 
 Photo records contain `preview_key`, `display_key`, dimensions, and sort order;
 there is no original `key` column. Deleting a photo or album removes the
@@ -135,6 +143,25 @@ access. Use an R2 custom domain and suitable CDN configuration in production.
 
 Run `npm run test:photos` for image processing, upload failure/cleanup, photo
 and album deletion, and gallery layout checks.
+
+## Album order
+
+Apply `src/database/migration/005_add_gallery_order.sql` before deploying this
+version. It adds `galleries.sort_order`, initializes the current newest-first
+sequence and preserves saved positions on reruns. It changes no photos, covers,
+album addresses or existing content. New albums initially appear first.
+
+In **Admin → Galleries**, drag the existing cards to rearrange albums. Movement
+buttons appear on hover or keyboard focus; on touch screens, tap a cover to show
+them. A focused card also supports Alt+Up/Down. **Save order** publishes the same
+sequence in the admin and public portfolio; **Cancel** discards the draft.
+Card sizes and the normal grid layout remain unchanged.
+
+The authenticated, same-origin `PATCH /api/admin/galleries/reorder` accepts
+`{ ids, previousIds }` with the full gallery list. One transaction serializes
+ordering with album creation/deletion and rejects stale lists with HTTP 409.
+It updates only positions. Run `node --test tests/gallery-order.test.cjs` or
+`npm test` for validation, ordering, conflict and rollback checks.
 
 ## Intro photos
 
@@ -307,7 +334,9 @@ image URLs resolve against that origin and the large-image card is enabled.
 Gallery slugs must be 1–120 characters using lowercase ASCII letters, numbers,
 and single hyphens between words (for example `anna-john`). Creation, editing,
 and cover uploads enforce the same rule. Existing albums and stored keys are
-not rewritten.
+not rewritten. Editing preserves an unchanged existing mixed-case album slug;
+new or changed slugs must be lowercase. Replacement cover uploads use a lowercase
+storage folder while preserving the album's existing public address.
 
 Contact emails use a shared PostgreSQL quota: up to 3 attempts per normalized
 email address and 30 total attempts per 15-minute window. Reservations are atomic
@@ -326,8 +355,12 @@ Existing R2 images work without reuploading. The hero uses a 264 KB WebP asset.
 
 The mobile menu confines focus, makes background content inert while open,
 restores focus on close and releases the background on desktop resize.
-Testimonials support pause/play and pause on reading interaction; manual controls
-remain visible on mobile and work with reduced motion enabled.
+Testimonials rotate every seven seconds and restart that interval after manual
+navigation. Mouse hover and keyboard focus pause rotation; touch interaction does
+not leave the carousel paused. Reduced motion disables automatic rotation.
+Desktop arrows and mobile swipe
+provide manual navigation, including with reduced motion enabled. There is no
+visible play/pause button; arrows are hidden on mobile.
 
 The legacy photo reorder endpoint now validates its input, locks photo rows,
 rejects missing photos or mixed albums, and commits or rolls back using one

@@ -31,7 +31,9 @@ export async function PATCH(request: Request, { params }: Context) {
         if (typeof title !== 'string' || !title.trim() || typeof slug !== 'string' || !slug.trim()) {
             return NextResponse.json({ error: 'Title and slug are required' }, { status: 400 });
         }
-        if (!isValidGallerySlug(slug)) {
+        const validSlug = Boolean(isValidGallerySlug(slug));
+        // Existing mixed-case addresses can be preserved, but never assigned anew.
+        if (!validSlug && !isValidGallerySlug(slug.toLowerCase())) {
             return NextResponse.json({ error: GALLERY_SLUG_MESSAGE }, { status: 400 });
         }
         if (photos !== undefined && (!Array.isArray(photos) || photos.some((photo) =>
@@ -45,10 +47,14 @@ export async function PATCH(request: Request, { params }: Context) {
         const nextCoverKey = coverKey || null;
         client = await pool.connect();
         await client.query('BEGIN');
-        const current = await client.query('SELECT cover_key FROM galleries WHERE id = $1 FOR UPDATE', [id]);
+        const current = await client.query('SELECT cover_key, slug FROM galleries WHERE id = $1 FOR UPDATE', [id]);
         if (current.rows.length === 0) {
             await client.query('ROLLBACK');
             return NextResponse.json({ error: 'Gallery not found' }, { status: 404 });
+        }
+        if (!validSlug && slug !== current.rows[0].slug) {
+            await client.query('ROLLBACK');
+            return NextResponse.json({ error: GALLERY_SLUG_MESSAGE }, { status: 400 });
         }
         const previousCoverKey = current.rows[0].cover_key;
         const result = await client.query(`

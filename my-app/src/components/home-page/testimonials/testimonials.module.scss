@@ -35,17 +35,6 @@
     position: relative;
 }
 
-.rotationButton {
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid #646d77;
-    background: #fff;
-    color: #1f2328;
-    font-size: 12px;
-    cursor: pointer;
-    &:focus-visible { outline: 2px solid #646d77; outline-offset: 3px; }
-}
-
 .arrow {
     position: absolute;
     top: 50%;
@@ -109,13 +98,17 @@
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
     background: #f4f5f6;
 }
 
 .content {
     min-width: 0;
+}
+
+.image[data-landscape='true'] {
+    object-fit: cover;
 }
 
 .quoteMark {
@@ -181,9 +174,7 @@
     .testimonials { padding: 0 32px; }
     .slider { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .panel { grid-column: 1 / -1; grid-row: 1; }
-    .arrow { position: static; transform: none; width: 44px; border: 1px solid #e2e5e9; }
-    .arrowPrevious { grid-column: 1; justify-self: end; }
-    .arrowNext { grid-column: 2; justify-self: start; }
+    .arrow { display: none; }
     .header {
         flex-wrap: wrap;
         align-items: center;
@@ -196,8 +187,8 @@
     .image {
         width: 100%;
         max-width: none;
-        aspect-ratio: 3 / 2;
-        object-fit: cover;
+        aspect-ratio: 2 / 3;
+        object-fit: contain;
         object-position: center;
     }
     .quoteMark { font-size: 40px; margin-bottom: 6px; }

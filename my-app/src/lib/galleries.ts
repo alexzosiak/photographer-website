@@ -40,7 +40,7 @@ export async function getGalleries(): Promise<GalleryListItem[]> {
       g.cover_key,
       g.created_at
     FROM galleries g
-    ORDER BY g.created_at DESC;
+    ORDER BY g.sort_order ASC, g.created_at DESC, g.id ASC;
   `);
 
     const publicR2Url = getPublicR2Url();

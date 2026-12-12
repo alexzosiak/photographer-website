@@ -40,7 +40,6 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
     if (testimonials.length === 0) return null;
 
     const move = (direction: number) => {
-        setPaused(true);
         setActiveIndex((current) => (current + direction + testimonials.length) % testimonials.length);
     };
 
@@ -69,10 +68,15 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
             className={styles.testimonials}
             aria-labelledby={`${id}-title`}
             aria-roledescription="carousel"
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+            onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') setHovered(true);
+            }}
+            onPointerLeave={() => setHovered(false)}
             onFocusCapture={(event) => {
-                if (!(event.target instanceof Element && event.target.closest('[data-rotation-control]'))) setPaused(true);
+                if (event.target.matches(':focus-visible')) setPaused(true);
+            }}
+            onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
             }}
         >
             <div className={styles.header}>
@@ -82,17 +86,6 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                         Testimonials
                     </h2>
                 </div>
-                {testimonials.length > 1 && !reducedMotion && (
-                    <button
-                        type="button"
-                        className={styles.rotationButton}
-                        data-rotation-control
-                        onClick={() => setPaused((current) => !current)}
-                        aria-controls={`${id}-panel`}
-                    >
-                        {paused ? 'Play slideshow' : 'Pause slideshow'}
-                    </button>
-                )}
             </div>
             <div className={styles.slider}>
                 {testimonials.length > 1 && (
@@ -109,6 +102,13 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                 <div
                     id={`${id}-panel`}
                     className={styles.panel}
+                    tabIndex={testimonials.length > 1 ? 0 : undefined}
+                    onKeyDown={(event) => {
+                        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                            event.preventDefault();
+                            move(event.key === 'ArrowLeft' ? -1 : 1);
+                        }
+                    }}
                     aria-live={paused || reducedMotion ? 'polite' : 'off'}
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}
@@ -130,6 +130,7 @@ export default function TestimonialsSlider({ testimonials, publicUrl }: Props) {
                             width={testimonial.width}
                             height={testimonial.height}
                             className={styles.image}
+                            data-landscape={testimonial.width > testimonial.height || undefined}
                             sizes="(max-width: 767px) calc(100vw - 94px), (max-width: 1023px) 34vw, 320px"
                         />
                         <div className={styles.content}>

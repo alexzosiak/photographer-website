@@ -18,7 +18,7 @@ export function createContactTransport(options: SMTPTransportOptions) {
             // Workers-only module when a request opens its SMTP connection.
             let socket: ReturnType<typeof import('cloudflare:sockets').connect>;
             try {
-                const { connect } = await import('cloudflare:sockets');
+                const { connect } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ 'cloudflare:sockets');
                 socket = connect({ hostname: 'smtp.gmail.com', port: 465 }, { secureTransport: 'on' });
             } catch (error) {
                 callback(error instanceof Error ? error : new Error('SMTP transport unavailable'), false);

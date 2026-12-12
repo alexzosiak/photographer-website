@@ -1,7 +1,8 @@
 import Script from 'next/script';
+import { cloudflareAnalyticsToken } from '@/lib/cloudflare-analytics';
 
 export default function CloudflareAnalytics() {
-    const token = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
+    const token = cloudflareAnalyticsToken();
     if (!token || process.env.NODE_ENV !== 'production') return null;
     return <Script
         id="cloudflare-web-analytics"

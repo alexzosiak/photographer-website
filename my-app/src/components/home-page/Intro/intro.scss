@@ -38,13 +38,14 @@
         &-item {
             position: relative;
             min-width: 0;
-            aspect-ratio: 4 / 5;
+            aspect-ratio: 2 / 3;
             overflow: hidden;
         }
     }
 
     &__image {
-        object-fit: cover;
+        object-fit: contain;
+        &[data-landscape='true'] { object-fit: cover; }
     }
 
     &__button {

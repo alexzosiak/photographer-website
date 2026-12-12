@@ -21,12 +21,16 @@ function load(relative, mocks = {}) {
 }
 
 const analytics = load('src/lib/vercel-analytics.ts');
-const keys = ['VERCEL_TOKEN', 'VERCEL_PROJECT_ID', 'VERCEL_TEAM_ID'];
+const keys = ['VERCEL_TOKEN', 'VERCEL_PROJECT_ID', 'VERCEL_TEAM_ID', 'CLOUDFLARE_WEB_ANALYTICS_TOKEN', 'NODE_ENV', 'DEPLOY_TARGET', 'CLOUDFLARE_ANALYTICS_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'SITE_URL'];
 const original = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+let tokenSequence = 0;
 beforeEach(() => {
     process.env.VERCEL_TOKEN = 'test-secret-token';
     process.env.VERCEL_PROJECT_ID = 'prj_example';
     delete process.env.VERCEL_TEAM_ID;
+    process.env.CLOUDFLARE_ANALYTICS_API_TOKEN = `private-analytics-test-token-${++tokenSequence}`;
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'test-account';
+    process.env.SITE_URL = 'https://photo.example';
 });
 after(() => {
     for (const key of keys) {
@@ -217,4 +221,177 @@ test('CSV escaping preserves text and neutralizes spreadsheet formulas', () => {
     assert.equal(csvCell('  +SUM(1,2)'), '"\'  +SUM(1,2)"');
     assert.equal(csvCell(25), '"25"');
     assert.equal(csvCell('/portfolio/wedding'), '"/portfolio/wedding"');
+});
+
+test('Cloudflare collector accepts only a public site token and runs only in production', () => {
+    const config = load('src/lib/cloudflare-analytics.ts');
+    const { default: Collector } = load('src/components/analytics/CloudflareAnalytics.tsx', {
+        '@/lib/cloudflare-analytics': config,
+        'next/script': () => null,
+    });
+    process.env.NODE_ENV = 'production';
+    for (const token of ['', ' ', 'not-a-site-token', 'a'.repeat(40)]) {
+        process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN = token;
+        assert.equal(Collector(), null);
+    }
+    const token = '0123456789abcdef0123456789abcdef';
+    process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN = ` ${token} `;
+    const script = Collector();
+    assert.equal(script.props.src, 'https://static.cloudflareinsights.com/beacon.min.js');
+    assert.deepEqual(JSON.parse(script.props['data-cf-beacon']), { token, spa: true });
+    process.env.NODE_ENV = 'development';
+    assert.equal(Collector(), null);
+});
+
+test('public layout selects one analytics provider and admin layout includes no collector', () => {
+    const originalVercelEnv = process.env.VERCEL_ENV;
+    const { renderToStaticMarkup } = require('react-dom/server');
+    const calls = [];
+    const { default: PublicLayout } = load('src/app/(site)/layout.tsx', {
+        '@/components/analytics/CloudflareAnalytics': () => { calls.push('cloudflare'); return null; },
+        '@/components/analytics/SiteAnalytics': () => { calls.push('vercel'); return null; },
+        '@/components/shared/app-footer/AppFooter': () => null,
+        '@/components/shared/app-header/AppHeader': () => null,
+    });
+    process.env.DEPLOY_TARGET = 'cloudflare';
+    process.env.VERCEL_ENV = 'production';
+    try {
+        renderToStaticMarkup(PublicLayout({ children: 'Public page' }));
+        assert.deepEqual(calls.splice(0), ['cloudflare']);
+        process.env.DEPLOY_TARGET = 'vercel';
+        renderToStaticMarkup(PublicLayout({ children: 'Public page' }));
+        assert.deepEqual(calls.splice(0), ['vercel']);
+        const { default: AdminLayout } = load('src/app/admin/layout.tsx');
+        assert.equal(renderToStaticMarkup(AdminLayout({ children: 'Admin page' })), 'Admin page');
+        assert.deepEqual(calls, []);
+    } finally {
+        if (originalVercelEnv === undefined) delete process.env.VERCEL_ENV;
+        else process.env.VERCEL_ENV = originalVercelEnv;
+    }
+});
+
+const cloudflare = load('src/lib/cloudflare-analytics-reports.ts', { '@/lib/vercel-analytics': analytics });
+function cfRow(dimension, value, count = 20, visits = 8) {
+    return { count, sum: { visits }, ...(dimension ? { dimensions: { [dimension]: value } } : {}) };
+}
+function cfAccount() {
+    return {
+        totals: [cfRow(null, null, 100, 40)], daily: [cfRow('date', '2026-12-05')],
+        requestPath: [cfRow('requestPath', '/portfolio/story')],
+        referrerHostname: [cfRow('refererHost', '')], country: [cfRow('countryName', 'IE')],
+        deviceType: [cfRow('deviceType', 'mobile')], browserName: [cfRow('userAgentBrowser', 'Safari')],
+        osName: [cfRow('userAgentOS', 'iOS')],
+    };
+}
+const cfResponse = (account = cfAccount(), errors = null) => Response.json({ data: { viewer: { accounts: [account] } }, errors });
+
+test('Cloudflare missing configuration makes no API requests', async t => {
+    t.mock.method(global, 'fetch', () => { throw new Error('Must not make a request'); });
+    process.env.CLOUDFLARE_ANALYTICS_API_TOKEN = ' ';
+    process.env.SITE_URL = 'not-a-url';
+    assert.deepEqual(await cloudflare.getCloudflareAnalytics('7', now), {
+        status: 'not_configured', missing: ['CLOUDFLARE_ANALYTICS_API_TOKEN', 'SITE_URL'],
+    });
+});
+
+test('Cloudflare sends one bounded, cached server request scoped to this host and public non-bot traffic', async t => {
+    const calls = [];
+    t.mock.method(global, 'fetch', async (url, options) => { calls.push({ url, options }); return cfResponse(); });
+    const result = await cloudflare.getCloudflareAnalytics('7', now);
+    assert.equal(calls.length, 1);
+    const { url, options } = calls[0];
+    assert.equal(url, 'https://api.cloudflare.com/client/v4/graphql');
+    assert.equal(options.headers.Authorization, `Bearer ${process.env.CLOUDFLARE_ANALYTICS_API_TOKEN}`);
+    assert.equal(options.method, 'POST');
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.redirect, 'manual');
+    const body = JSON.parse(options.body);
+    assert.equal(body.variables.account, 'test-account');
+    assert.deepEqual(body.variables.filter, {
+        datetime_geq: '2026-11-29T00:00:00.000Z', datetime_lt: '2026-12-05T12:00:00.000Z', requestHost: 'photo.example', bot: 0,
+        AND: [{ requestPath_neq: '/admin' }, { requestPath_notlike: '/admin/%' }, { requestPath_neq: '/api' }, { requestPath_notlike: '/api/%' }],
+    });
+    assert.equal((body.query.match(/rumPageloadEventsAdaptiveGroups\(/g) || []).length, 8);
+    assert.ok(!JSON.stringify(result).includes('private-analytics-test-token'));
+    assert.deepEqual(result.totals.data, { pageviews: 100, visitors: 40 });
+    assert.equal(result.daily.data.length, 7);
+    assert.deepEqual(result.daily.data[0], { date: '2026-11-29', pageviews: 0, visitors: 0 });
+    assert.equal(result.breakdowns.referrerHostname.data[0].label, 'Direct / unknown');
+});
+
+test('Cloudflare date ranges include today across year boundaries and reject arbitrary period values', async t => {
+    const filters = [];
+    const account = cfAccount(); account.daily = [];
+    t.mock.method(global, 'fetch', async (_url, options) => { filters.push(JSON.parse(options.body).variables.filter); return cfResponse(account); });
+    const result = await cloudflare.getCloudflareAnalytics('30', new Date('2027-01-02T00:02:00Z'));
+    assert.equal(result.days, 30);
+    assert.equal(filters[0].datetime_geq, '2026-12-04T00:00:00.000Z');
+    assert.equal(result.daily.data.at(-1).date, '2027-01-02');
+    assert.equal((await cloudflare.getCloudflareAnalytics('999', now)).days, 7);
+});
+
+test('Cloudflare partial GraphQL errors preserve successful reports', async t => {
+    const account = cfAccount(); account.country = null;
+    t.mock.method(global, 'fetch', async () => cfResponse(account, [{ message: 'Access denied with internal details', path: ['viewer', 'accounts', 0, 'country'] }]));
+    const result = await cloudflare.getCloudflareAnalytics('7', now);
+    assert.equal(result.totals.data.pageviews, 100);
+    assert.equal(result.breakdowns.country.data, null);
+    assert.match(result.breakdowns.country.error, /Account Analytics Read/);
+    assert.ok(!JSON.stringify(result).includes('internal details'));
+});
+
+test('Cloudflare HTTP and HTTP-200 GraphQL failures are errors rather than zero traffic', async t => {
+    for (const [response, expected] of [
+        [new Response('', { status: 401 }), /authenticate/],
+        [new Response('', { status: 429 }), /limit/],
+        [Response.json({ data: null, errors: [{ message: 'not authorized' }] }), /Account Analytics Read/],
+        [Response.json({ data: { viewer: { accounts: [] } }, errors: null }), /No analytics account/],
+    ]) {
+        t.mock.method(global, 'fetch', async () => response);
+        const result = await cloudflare.getCloudflareAnalytics('7', now);
+        assert.equal(result.totals.data, null);
+        assert.match(result.totals.error, expected);
+        assert.equal(result.daily.data, null);
+    }
+});
+
+test('Cloudflare distinguishes genuine empty data from malformed metrics and dates', async t => {
+    const empty = Object.fromEntries(Object.keys(cfAccount()).map(key => [key, []]));
+    t.mock.method(global, 'fetch', async () => cfResponse(empty));
+    assert.deepEqual((await cloudflare.getCloudflareAnalytics('7', now)).totals.data, { pageviews: 0, visitors: 0 });
+    const malformed = cfAccount();
+    malformed.totals[0].count = -1;
+    malformed.daily[0].dimensions.date = '2026-02-31';
+    t.mock.method(global, 'fetch', async () => cfResponse(malformed));
+    const result = await cloudflare.getCloudflareAnalytics('7', new Date(now.getTime() + 300_000));
+    assert.equal(result.totals.data, null);
+    assert.equal(result.daily.data, null);
+    assert.equal(result.breakdowns.requestPath.data.length, 1);
+});
+
+test('Cloudflare caches completed reports per period and credential until the next five-minute bucket', async t => {
+    let queries = 0;
+    t.mock.method(global, 'fetch', async () => { queries++; return cfResponse(); });
+    await cloudflare.getCloudflareAnalytics('7', now);
+    await cloudflare.getCloudflareAnalytics('7', now);
+    assert.equal(queries, 1);
+    await cloudflare.getCloudflareAnalytics('14', now);
+    assert.equal(queries, 2);
+    await cloudflare.getCloudflareAnalytics('7', new Date(now.getTime() + 300_000));
+    assert.equal(queries, 3);
+    process.env.CLOUDFLARE_ANALYTICS_API_TOKEN += '-rotated';
+    await cloudflare.getCloudflareAnalytics('7', now);
+    assert.equal(queries, 4);
+});
+
+test('admin analytics authenticates before calling either provider', async () => {
+    let queries = 0;
+    const { default: Page } = load('src/app/admin/(dashboard)/analytics/page.tsx', {
+        '@/lib/adminAuth': { requireAdminAuth: async () => { throw new Error('Authentication required'); } },
+        '@/lib/cloudflare-analytics-reports': { getCloudflareAnalytics: async () => { queries++; } },
+        '@/lib/vercel-analytics': { ...analytics, getVercelAnalytics: async () => { queries++; } },
+        './TrafficChart': () => null, './RefreshAnalytics': () => null, './ExportAnalytics': () => null,
+    });
+    await assert.rejects(Page({ searchParams: Promise.resolve({}) }), /Authentication required/);
+    assert.equal(queries, 0);
 });

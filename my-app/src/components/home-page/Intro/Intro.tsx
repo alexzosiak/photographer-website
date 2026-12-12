@@ -32,6 +32,7 @@ const Intro = async () => {
                             fill
                             sizes={imageSizes}
                             className="intro__image"
+                            data-landscape={photo.width > photo.height || undefined}
                         />
                     </li>
                 ))}

@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         }));
 
         if (type === 'cover') {
-            const cover = await processImage(buffer, { width: 1200, height: 1200, fit: 'cover', quality: 82 });
+            const cover = await processImage(buffer, { width: 1200, height: 1200, fit: 'inside', quality: 82 });
             const key = `covers/${slug}/${fileId}.webp`;
             uploadedKeys = [key];
             await put(key, cover.data);

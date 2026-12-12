@@ -14,6 +14,7 @@ const keys = [
     'R2_PUBLIC_URL', 'NEXT_PUBLIC_R2_PUBLIC_URL', 'ADMIN_PASSWORD', 'ADMIN_SESSION_SECRET',
     'SITE_URL', 'SMTP_USER', 'SMTP_APP_PASSWORD', 'CONTACT_EMAIL_TO', 'RESEND_API_KEY',
     'CONTACT_EMAIL_FROM', 'CLOUDFLARE_WEB_ANALYTICS_TOKEN',
+    'CLOUDFLARE_ANALYTICS_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID',
 ];
 const content = keys.filter((key) => values[key]).map((key) => `${key}=${JSON.stringify(values[key])}`);
 content.push(`CONTACT_EMAIL_PROVIDER=${JSON.stringify(values.CONTACT_EMAIL_PROVIDER || 'smtp')}`);
